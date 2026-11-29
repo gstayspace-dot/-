@@ -1,0 +1,32 @@
+name: Consolidate shop search entries onto the homepage
+on:
+  push:
+    branches: [fix/product-cart-confirm]
+    paths: [.github/workflows/shop-seo.yml, patches/shop-seo/**]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: primeval-falcon-491105-i9
+          workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Validate shop redirects and canonical search metadata
+        run: |
+          python3 patches/shop-seo/stage.py
+          cp shop-seo-stage.json patches/shop-seo/shop-seo-stage.json
+          python3 patches/shop-seo/promote.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shop-seo-stage
+          path: |
+            shop-seo-stage.json
+            shop-seo-deployment.json
