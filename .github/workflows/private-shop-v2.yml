@@ -1,4 +1,4 @@
-name: Prepare photographic private storefront v2
+name: Prepare selected secret lounge storefront
 on:
   workflow_dispatch:
 permissions:

@@ -66,6 +66,11 @@ with tempfile.TemporaryDirectory(prefix="living-private-shop-v2-") as td:
  assert {p for p in set(hashes)|set(after) if hashes.get(p)!=after.get(p)}==set(MANIFEST)
  assert service()["metadata"]["generation"]==before["metadata"]["generation"],"Concurrent deployment"
  print("Verified exact serving source; scoped changes: "+",".join(sorted(MANIFEST)),flush=True)
+ preserved=json.loads((PATCH/"cover-preservation.json").read_text())
+ for name,digest in preserved.items():assert hashlib.sha256((source/name).read_bytes()).hexdigest()==digest,"Selected cover/entry changed: "+name
+ header=(source/"app/components/PrivateStorefront.tsx").read_text()
+ assert "kitchen-v2" not in header and "<Image" not in header and "<img" not in header
+ print("Selected lounge header has no product image; approved cover and entry hashes match",flush=True)
  stage="validate source types"
  check_source=root/"typecheck"
  shutil.copytree(source,check_source,ignore=shutil.ignore_patterns("node_modules",".next",".git"))
@@ -151,7 +156,7 @@ with tempfile.TemporaryDirectory(prefix="living-private-shop-v2-") as td:
   with urllib.request.urlopen(candidate_url+path,timeout=40) as response:assert "/admin/login" in response.url
  print("Central public design read and protected administration verified",flush=True)
  assert design==initial_design,"Central settings changed during build; inspect before promotion"
- for asset in ["entrance-v2.webp","kitchen-v2.webp"]:
+ for asset in ["entrance-v2.webp"]:
   with urllib.request.urlopen(candidate_url+"/private-shop/"+asset,timeout=30) as response:
    content=response.read();assert response.status==200 and content[:4]==b"RIFF" and content[8:12]==b"WEBP"
  print("Optimized visual assets loaded; central settings unchanged",flush=True)
