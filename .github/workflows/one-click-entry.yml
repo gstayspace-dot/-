@@ -21,7 +21,7 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
       - name: Build and validate exact serving source
         run: |
-          python3 patches/one-click-entry/stage.py
+          python3 patches/one-click-entry/verify-existing.py
           cp one-click-entry-stage.json patches/one-click-entry/one-click-entry-stage.json
           python3 patches/one-click-entry/promote.py
       - uses: actions/upload-artifact@v4

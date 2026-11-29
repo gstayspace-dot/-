@@ -175,7 +175,13 @@ with tempfile.TemporaryDirectory(prefix="living-one-click-entry-") as td:
  jar=http.cookiejar.CookieJar();visitor=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
  with visitor.open(candidate_url+"/",timeout=40) as response:cover=response.read().decode()
  assert 'data-private-portal="true"' in cover
- assert re.search(r'<form[^>]*method="post"[^>]*action="/api/shop-design/enter"',cover)
+ from html.parser import HTMLParser
+ class CoverForms(HTMLParser):
+  def __init__(self):super().__init__();self.forms=[]
+  def handle_starttag(self,tag,attrs):
+   if tag=="form":self.forms.append(dict(attrs))
+ forms=CoverForms();forms.feed(cover)
+ assert any(f.get("action")=="/api/shop-design/enter" and f.get("method","").lower()=="post" for f in forms.forms)
  assert not re.search(r'<a[^>]*href="/enter(?:\?|")',cover)
  request=urllib.request.Request(candidate_url+"/api/shop-design/enter",data=b"returnTo=%2F%3Fq%3Done-click",headers={"Content-Type":"application/x-www-form-urlencoded"})
  with visitor.open(request,timeout=40) as response:
