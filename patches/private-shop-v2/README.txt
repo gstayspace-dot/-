@@ -14,6 +14,8 @@
 표지 보존
 PrivatePortal.tsx, PrivateShop.module.css, entrance-v2.webp 및 기존 입장 페이지/API의
 5개 SHA-256 해시가 선택 전과 동일합니다. cover-preservation.json에 기록했습니다.
+배포 해시는 GitHub 텍스트의 LF 기준이며 원본 로컬 해시는 cover-preservation-local.json에
+별도 보관합니다. 줄바꿈 처리 외 표지 내용·이미지·레이아웃은 변경하지 않습니다.
 시크릿 라운지 스타일은 별도의 SecretLounge.module.css에서 private storefront
 내부에만 적용하므로 표지와 일반 모드에 영향을 주지 않습니다.
 이 패키지가 설치할 표지는 앞서 선택한 v2 사진 표지이며, 운영은 현재 일반 모드입니다.
@@ -23,7 +25,7 @@ DB 관리자 회신 후 순서
 2. 관리자 설정 읽기·일반 모드 저장·새로고침 유지 결과 확인
 3. python check_db_ready.py 로 실제 DB 행의 updatedAt이 앱에서 보이는지 확인
    normal/revision=0/updatedAt=null만 보이면 fallback이므로 완료 처리하지 않음
-4. 현재 운영 리비전/소스 확인: 준비 기준 yeongjinsangsa-00275-mip
+4. 현재 운영 리비전/소스 확인: 준비 기준 yeongjinsangsa-00278-wuc
 5. 아래 수동 workflow 실행으로 선택된 코드만 배포. 중앙 모드는 그대로 유지
 6. /admin/design 미리보기에서 표지/입장/헤더와 모바일 상품 검색 확인
 7. DB 검증 후 프라이빗 모드 적용 및 새로고침·입장·일반 디자인 복구 검증

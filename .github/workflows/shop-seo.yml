@@ -1,8 +1,5 @@
 name: Consolidate shop search entries onto the homepage
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/shop-seo.yml, patches/shop-seo/**]
   workflow_dispatch:
 permissions:
   contents: read

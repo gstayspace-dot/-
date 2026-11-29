@@ -1,7 +1,7 @@
 """Stage reversible private storefront UI from the exact serving source."""
 import shutil,copy,hashlib,http.cookiejar,json,os,pathlib,re,stat,subprocess,tarfile,tempfile,time,urllib.error,urllib.request,zipfile
 PROJECT="primeval-falcon-491105-i9"; REGION="asia-northeast3"; SERVICE="yeongjinsangsa"
-EXPECTED="yeongjinsangsa-00275-mip"
+EXPECTED="yeongjinsangsa-00278-wuc"
 IMAGE=None
 SOURCE=None
 DOMAINS=["https://yeongjinsangsa-865821327055.asia-northeast3.run.app","https://xn--oi2bm5bw2c73c.com"]
