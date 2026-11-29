@@ -50,17 +50,16 @@ print('Current application source recovered without environment values',flush=Tr
 # Narrow read-only checks. Never print credentials, order IDs, names or phone numbers.
 import collections,datetime
 report={'revision':rev,'administrator_login':True,'actual_sms_sent':0,'orders_created':0,'payments_executed':0,'database_writes':0}
-report['configuration']={n:bool(val(n).strip()) for n in ['PAYAPP_USER_ID','PAYAPP_LINK_KEY','PAYAPP_LINK_VALUE','KSHOT_API_KEY']}
-report['configuration']['PAYAPP_ENABLED']=val('PAYAPP_ENABLED')=='true'
+report['configuration']={n:bool(env.get(n,{}).get('value') or env.get(n,{}).get('valueFrom')) for n in ['PAYAPP_USER_ID','PAYAPP_LINK_KEY','PAYAPP_LINK_VALUE','KSHOT_API_KEY']}
+report['configuration']['PAYAPP_ENABLED']=env.get('PAYAPP_ENABLED',{}).get('value','not_exposed')
 report['configuration']['sms_test_mode']=env.get('KSHOT_TEST_MODE',{}).get('value','N')=='Y'
 for path in ['/api/payapp/request','/api/commerce/config']:
  with urllib.request.urlopen(B+path,timeout=40) as response:report[path]=json.load(response)
-dburl=val('NEXT_PUBLIC_SUPABASE_URL').rstrip('/')
-key=val('SUPABASE_SERVICE_ROLE_KEY')
-url=dburl+'/rest/v1/orders?select=status,payment_method,payment_key,payment_amount,payment_confirmed_at,total_price,created_at&payment_method=like.PAYAPP%25&order=created_at.desc&limit=500'
-req=urllib.request.Request(url,headers={'apikey':key,'Authorization':'Bearer '+key})
-with urllib.request.urlopen(req,timeout=40) as response:rows=json.load(response)
+with client.open(B+'/api/admin/orders',timeout=90) as response:payload=json.load(response)
+rows=[{k:x.get(k) for k in ['status','payment_method','payment_key','payment_amount','payment_confirmed_at','total_price','created_at']} for x in payload.get('orders',[]) if (x.get('payment_method') or '').startswith('PAYAPP')]
+report['receipt_warning_present']=bool(payload.get('receiptWarning'))
+del payload
 confirmed=[x for x in rows if x.get('payment_confirmed_at') and (x.get('payment_key') or '').startswith('payapp:')]
-report['existing_payapp_orders']={'sample_size':len(rows),'limit':500,'statuses':dict(collections.Counter(x['status'] for x in rows)),'with_provider_transaction':sum((x.get('payment_key') or '').startswith('payapp:') for x in rows),'confirmed_count':len(confirmed),'confirmed_amount_mismatch':sum(x.get('payment_amount')!=x.get('total_price') for x in confirmed),'latest_confirmation':max((x['payment_confirmed_at'] for x in confirmed),default=None),'pending_without_provider_transaction':sum(x['status']=='결제대기' and not x.get('payment_key') for x in rows)}
+report['existing_payapp_orders']={'sample_size':len(rows),'scope':'all administrator-visible orders','statuses':dict(collections.Counter(x['status'] for x in rows)),'with_provider_transaction':sum((x.get('payment_key') or '').startswith('payapp:') for x in rows),'confirmed_count':len(confirmed),'confirmed_amount_mismatch':sum(x.get('payment_amount')!=x.get('total_price') for x in confirmed),'latest_confirmation':max((x['payment_confirmed_at'] for x in confirmed),default=None),'pending_without_provider_transaction':sum(x['status']=='결제대기' and not x.get('payment_key') for x in rows)}
 (out/'payment-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 print('PAYMENT_AUDIT '+json.dumps(report,ensure_ascii=False),flush=True)
