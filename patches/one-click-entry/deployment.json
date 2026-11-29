@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00290-hin",
+  "new_revision": "yeongjinsangsa-00294-ruq",
+  "candidate_url": "https://one-click-entry-48138552---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "one-click-entry-48138552",
+  "generation": 294,
+  "changed_files": [
+    "app/components/PrivatePortal.tsx"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": true,
+  "validated_build_run": 46248138552,
+  "one_submission_entrance_verified": true,
+  "one_click_private_entry": true,
+  "private_mode_preserved": true,
+  "real_sms_sent_during_verification": 0,
+  "database_unchanged": true,
+  "browser_verified_before_promotion": false,
+  "live_health_verified": true
+}
