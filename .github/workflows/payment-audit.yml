@@ -1,8 +1,5 @@
 name: Read-only PayApp checkout audit
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/payment-audit.yml]
   workflow_dispatch:
 permissions: {contents: read, id-token: write}
 jobs:
