@@ -1,8 +1,5 @@
 name: Compact mobile secret lounge header
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/private-shop-compact.yml]
   workflow_dispatch:
 permissions:
   contents: read
