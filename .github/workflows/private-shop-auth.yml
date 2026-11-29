@@ -1,4 +1,4 @@
-name: Verify configured design administration access
+name: Verify and activate selected secret lounge
 on:
   push:
     branches: [fix/product-cart-confirm]
@@ -16,10 +16,9 @@ jobs:
           workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
           service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v2
-      - name: Check authenticated settings without changing mode
-        run: python3 patches/private-shop-v2/auth-probe.py
+      - name: Activate through existing administrator settings API
+        run: python3 patches/private-shop-v2/activate.py
       - uses: actions/upload-artifact@v4
         with:
-          name: current-design-source
-          path: current-design-source
-          retention-days: 1
+          name: private-shop-activation
+          path: private-shop-activation.json

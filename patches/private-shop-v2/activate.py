@@ -15,7 +15,7 @@ def value(n):
  raise RuntimeError('Configured administrator login absent')
 admin=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 def request(client,path,data=None):
- req=urllib.request.Request(B+path,data=json.dumps(data).encode() if data is not None else None,headers={'Origin':B,'Content-Type':'application/json'})
+ req=urllib.request.Request(B+path,data=json.dumps(data).encode() if data is not None else None,headers={'Origin':B,'Content-Type':'application/json','X-Living-Settings':'1'})
  with client.open(req,timeout=45) as r:return json.load(r)
 assert request(admin,'/api/admin/login',{'username':value('ADMIN_USERNAME'),'password':value('ADMIN_PASSWORD')})['success']
 current=request(admin,'/api/admin/shop-design')
