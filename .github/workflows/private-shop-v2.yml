@@ -1,5 +1,8 @@
-name: Prepare selected secret lounge storefront
+name: Apply selected secret lounge storefront
 on:
+  push:
+    branches: [fix/product-cart-confirm]
+    paths: [.github/workflows/private-shop-v2.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +19,7 @@ jobs:
           workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
           service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v2
-      - name: Validate and publish private storefront design
+      - name: Validate and publish selected design
         run: |
           python3 patches/private-shop-v2/stage.py
           cp private-shop-v2-stage.json patches/private-shop-v2/private-shop-v2-stage.json
