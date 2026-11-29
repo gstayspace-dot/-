@@ -1,8 +1,5 @@
 name: Stage reversible private storefront design
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/private-shop.yml, patches/private-shop/**]
   workflow_dispatch:
 permissions:
   contents: read
