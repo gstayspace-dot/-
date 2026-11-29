@@ -1,0 +1,20 @@
+{
+  "app/page.tsx": "5961c0acaffcb0c412f74b4dbe4e440ea2af369c14288c0a27af0ced26f9ed64",
+  "app/StorefrontPage.tsx": null,
+  "lib/shop-design-server.ts": null,
+  "lib/shop-design.ts": null,
+  "scripts/storefront-design.sql": null,
+  "app/components/AppServices.tsx": "5169026b3a3768e6024c829d17e3095f565e2acc19990d08c6c017a92f2dbf0a",
+  "app/components/PrivatePortal.tsx": null,
+  "app/components/PrivateShop.module.css": null,
+  "app/components/PrivateStorefront.tsx": null,
+  "app/components/ShopDesignWatcher.tsx": null,
+  "app/enter/page.tsx": null,
+  "app/api/shop-design/route.ts": null,
+  "app/api/shop-design/enter/route.ts": null,
+  "app/api/admin/shop-design/route.ts": null,
+  "app/admin/design/page.tsx": null,
+  "app/admin/products/CommerceProductsPage.tsx": "f724fa4b6edebccc3471e2f8f786436a9a30e0a5a73deaa18b259b5c03a6c409",
+  "app/admin/products/LegacyProductsPage.tsx": "74e711a722ac48e2f797efb49d22e57b3b47f518f19795809b978b7037721193",
+  "app/admin/design/preview/page.tsx": null
+}
