@@ -5,6 +5,7 @@ def cloud(*a):
  if p.returncode:raise RuntimeError('Configured credential unavailable to deployer')
  return p.stdout
 s=json.loads(cloud('run','services','describe','yeongjinsangsa','--region','asia-northeast3','--format=json'))
+print('CURRENT_SERVICE '+json.dumps({'traffic':s['status']['traffic'],'latest':s['status']['latestReadyRevisionName']}),flush=True)
 env={x['name']:x for x in s['spec']['template']['spec']['containers'][0].get('env',[])}
 def val(n):
  x=env.get(n,{})
@@ -22,3 +23,26 @@ try:
 except Exception as e:
  print('AUTH_PROBE '+json.dumps({'authenticated':False,'reason':type(e).__name__}))
  raise RuntimeError('Administrator settings authentication could not be completed') from None
+
+# Recover only public application source to rebase the scoped design changes.
+import pathlib,tarfile,zipfile,hashlib
+traffic=[x for x in s['status']['traffic'] if x.get('percent')]
+assert len(traffic)==1 and traffic[0]['percent']==100
+rev=traffic[0]['revisionName']
+d=json.loads(cloud('run','revisions','describe',rev,'--region','asia-northeast3','--format=json'))
+digest=d['spec']['containers'][0]['image'].split('@',1)[1]
+builds=json.loads(cloud('builds','list','--region','asia-northeast3','--limit','40','--format=json'))
+b=next(b for b in builds if any(x.get('digest')==digest for x in b.get('results',{}).get('images',[])))
+ss=b['source']['storageSource'];uri='gs://'+ss['bucket']+'/'+ss['object']+'#'+str(ss['generation'])
+cloud('storage','cp',uri,'/tmp/design-source')
+a='/tmp/design-source';out=pathlib.Path('current-design-source');out.mkdir()
+if zipfile.is_zipfile(a):
+ z=zipfile.ZipFile(a);names=z.namelist();get=lambda n:z.read(n)
+else:
+ z=tarfile.open(a,'r:*');names=z.getnames();get=lambda n:z.extractfile(n).read()
+for n in names:
+ p=n.removeprefix('./')
+ if p.startswith(('app/','lib/')) and p.endswith(('.ts','.tsx','.css')) or p in ['middleware.ts','package.json','tsconfig.json']:
+  dest=out/p;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(get(n))
+(out/'report.json').write_text(json.dumps({'revision':rev,'build':b['id']}))
+print('Current application source recovered without environment values',flush=True)

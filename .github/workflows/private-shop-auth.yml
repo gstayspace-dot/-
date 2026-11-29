@@ -18,3 +18,8 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
       - name: Check authenticated settings without changing mode
         run: python3 patches/private-shop-v2/auth-probe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-design-source
+          path: current-design-source
+          retention-days: 1
