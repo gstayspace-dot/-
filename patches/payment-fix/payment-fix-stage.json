@@ -1,10 +1,10 @@
 {
   "success": true,
-  "old_revision": "yeongjinsangsa-00286-diz",
-  "new_revision": "yeongjinsangsa-00289-fiz",
-  "candidate_url": "https://payment-fix-44681882---yeongjinsangsa-5sundngyeq-du.a.run.app",
-  "tag": "payment-fix-44681882",
-  "generation": 289,
+  "old_revision": "yeongjinsangsa-00294-ruq",
+  "new_revision": "yeongjinsangsa-00297-wom",
+  "candidate_url": "https://payment-fix-68377238---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "payment-fix-68377238",
+  "generation": 297,
   "changed_files": [
     "app/admin/orders/OrderEditor.tsx",
     "app/api/admin/orders/edit/route.ts",
