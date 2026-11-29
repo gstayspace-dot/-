@@ -24,9 +24,11 @@ jobs:
           python3 patches/private-shop-v2/stage.py
           cp private-shop-v2-stage.json patches/private-shop-v2/private-shop-v2-stage.json
           python3 patches/private-shop-v2/promote.py
+          python3 patches/private-shop-v2/activate.py
       - uses: actions/upload-artifact@v4
         with:
           name: private-shop-v2-stage
           path: |
             private-shop-v2-stage.json
             private-shop-v2-deployment.json
+            private-shop-activation.json

@@ -1,7 +1,7 @@
 """Stage reversible private storefront UI from the exact serving source."""
 import shutil,copy,hashlib,http.cookiejar,json,os,pathlib,re,stat,subprocess,tarfile,tempfile,time,urllib.error,urllib.request,zipfile
 PROJECT="primeval-falcon-491105-i9"; REGION="asia-northeast3"; SERVICE="yeongjinsangsa"
-EXPECTED="yeongjinsangsa-00278-wuc"
+EXPECTED="yeongjinsangsa-00281-cuh"
 IMAGE=None
 SOURCE=None
 DOMAINS=["https://yeongjinsangsa-865821327055.asia-northeast3.run.app","https://xn--oi2bm5bw2c73c.com"]
@@ -160,6 +160,17 @@ with tempfile.TemporaryDirectory(prefix="living-private-shop-v2-") as td:
   with urllib.request.urlopen(candidate_url+"/private-shop/"+asset,timeout=30) as response:
    content=response.read();assert response.status==200 and content[:4]==b"RIFF" and content[8:12]==b"WEBP"
  print("Optimized visual assets loaded; central settings unchanged",flush=True)
+ # Verify proxy-safe entry redirect before any customer sees private mode.
+ class NoRedirect(urllib.request.HTTPRedirectHandler):
+  def redirect_request(self,*a,**k):return None
+ for target,expected in [("/?q=test","/?q=test"),("https://example.com/","/"),("//example.com/","/")]:
+  import urllib.parse
+  req=urllib.request.Request(candidate_url+"/api/shop-design/enter",data=urllib.parse.urlencode({"returnTo":target}).encode(),headers={"Content-Type":"application/x-www-form-urlencoded"})
+  try:urllib.request.build_opener(NoRedirect()).open(req,timeout=40);raise AssertionError("Expected entry redirect")
+  except urllib.error.HTTPError as response:
+   assert response.code==303 and response.headers.get("Location")==expected,"Entry must stay on the customer's origin"
+ print("Entry returns validated same-origin relative redirects",flush=True)
+
 
  report={"success":True,"old_revision":EXPECTED,"new_revision":candidate_name,"candidate_url":candidate_url,"tag":TAG,"generation":candidate["metadata"]["generation"],"changed_files":sorted(MANIFEST),"runtime_preserved":True,"public_build_arguments_preserved":True,"traffic_promoted":False}
  pathlib.Path("private-shop-v2-stage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))

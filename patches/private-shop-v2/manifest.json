@@ -5,5 +5,6 @@
   "app/components/PrivateShop.module.css": "9567b9ec551f00488db9763a82cd4f22d8be2019fb4efea9d59ec341477b7dd1",
   "app/components/SecretLounge.module.css": null,
   "app/components/AppServices.tsx": "c279a944940818a418975bfd5f47f1d618d7df30c782d3d5e25e1773f788f270",
-  "public/private-shop/entrance-v2.webp": null
+  "public/private-shop/entrance-v2.webp": null,
+  "app/api/shop-design/enter/route.ts": "f5fa09f9095b9b6bc981c27c698f01027dad74e982cc11e14cf0870431d4df9b"
 }
