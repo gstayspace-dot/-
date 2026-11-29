@@ -21,8 +21,6 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
       - name: Validate and publish selected design
         run: |
-          python3 patches/private-shop-compact/stage.py
-          cp private-shop-v2-stage.json patches/private-shop-compact/private-shop-v2-stage.json
           python3 patches/private-shop-compact/promote.py
       - uses: actions/upload-artifact@v4
         with:

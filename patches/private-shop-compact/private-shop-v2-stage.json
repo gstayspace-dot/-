@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00283-cag",
+  "new_revision": "yeongjinsangsa-00286-diz",
+  "candidate_url": "https://private-shop-compact-41985042---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "private-shop-compact-41985042",
+  "generation": 286,
+  "changed_files": [
+    "app/components/SecretLounge.module.css"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": false
+}
