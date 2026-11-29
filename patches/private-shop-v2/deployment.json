@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00281-cuh",
+  "new_revision": "yeongjinsangsa-00283-cag",
+  "candidate_url": "https://private-shop-v2-41009345---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "private-shop-v2-41009345",
+  "generation": 283,
+  "changed_files": [
+    "app/StorefrontPage.tsx",
+    "app/api/shop-design/enter/route.ts",
+    "app/components/AppServices.tsx",
+    "app/components/PrivatePortal.tsx",
+    "app/components/PrivateShop.module.css",
+    "app/components/PrivateStorefront.tsx",
+    "app/components/SecretLounge.module.css",
+    "public/private-shop/entrance-v2.webp"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": true,
+  "private_shop_design": true,
+  "normal_mode_preserved_on_initial_deploy": true,
+  "real_sms_sent_during_verification": 0,
+  "database_unchanged": true,
+  "browser_verified_before_promotion": false,
+  "live_health_verified": true
+}

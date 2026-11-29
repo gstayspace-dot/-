@@ -1,8 +1,5 @@
 name: Verify and activate selected secret lounge
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/private-shop-auth.yml]
   workflow_dispatch:
 permissions: {contents: read, id-token: write}
 jobs:

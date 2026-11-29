@@ -1,0 +1,44 @@
+{
+  "initial": {
+    "mode": "normal",
+    "revision": 1,
+    "updatedAt": "2026-11-29T06:31:09.227+00:00"
+  },
+  "real_orders": 0,
+  "real_payments": 0,
+  "real_sms": 0,
+  "first_private": {
+    "mode": "private",
+    "revision": 2,
+    "updatedAt": "2026-11-29T08:13:12.08+00:00"
+  },
+  "customer_flow": {
+    "cover": true,
+    "entry_redirect_same_origin": true,
+    "entry_cookie": true,
+    "lounge_header": true,
+    "header_products": 0,
+    "header_prices": 0,
+    "cart_and_detail_accessible": true
+  },
+  "restored_normal": {
+    "mode": "normal",
+    "revision": 3,
+    "updatedAt": "2026-11-29T08:13:17.554+00:00"
+  },
+  "final": {
+    "mode": "private",
+    "revision": 4,
+    "updatedAt": "2026-11-29T08:13:19.655+00:00"
+  },
+  "final_customer_flow": {
+    "cover": true,
+    "entry_redirect_same_origin": true,
+    "entry_cookie": true,
+    "lounge_header": true,
+    "header_products": 0,
+    "header_prices": 0,
+    "cart_and_detail_accessible": true
+  },
+  "shop_seo_preserved": true
+}

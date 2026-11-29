@@ -1,8 +1,5 @@
 name: Apply selected secret lounge storefront
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/private-shop-v2.yml]
   workflow_dispatch:
 permissions:
   contents: read
