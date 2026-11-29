@@ -48,6 +48,24 @@ jobs:
            if p in ["package.json","package-lock.json","tsconfig.json","next-env.d.ts","next.config.mjs","tailwind.config.ts","postcss.config.mjs","Dockerfile","middleware.ts"] or (p.startswith(("app/","lib/","scripts/")) and p.endswith((".ts",".tsx",".css",".sql"))):
             dest=out/p;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(extract(n));selected.append(p)
           report={"revision":rev,"image":image,"source":uri,"build_id":b["id"],"selected":selected,"runtime_capabilities":{key:any(v["name"]==key and (v.get("value") or v.get("valueFrom")) for v in d["spec"]["containers"][0].get("env",[])) for key in ["SUPABASE_DB_URL","SUPABASE_SERVICE_ROLE_KEY","ADMIN_SESSION_SECRET"]}}
+          import urllib.request
+          env={v["name"]:v for v in d["spec"]["containers"][0].get("env",[])}
+          report["runtime_variable_names"]=sorted(env)
+          try:report["secret_names"]=[x["name"].split("/")[-1] for x in read("secrets","list")]
+          except Exception:report["secret_names"]="unavailable"
+          def value(name):
+           item=env.get(name,{})
+           if item.get("value"):return item["value"]
+           ref=item.get("valueFrom",{}).get("secretKeyRef",{})
+           if ref:return cloud("secrets","versions","access",ref.get("key","latest"),"--secret",ref["name"]).strip()
+           return ""
+          try:
+           key=value("SUPABASE_SERVICE_ROLE_KEY");url=value("NEXT_PUBLIC_SUPABASE_URL") or "https://iuqettindwhdhrxdfpip.supabase.co"
+           req=urllib.request.Request(url.rstrip("/")+"/rest/v1/",headers={"apikey":key,"Authorization":"Bearer "+key})
+           schema=json.load(urllib.request.urlopen(req,timeout=30))
+           report["database_tables"]={n:list(x.get("properties",{})) for n,x in schema.get("definitions",{}).items()}
+           report["database_functions"]=[n for n in schema.get("paths",{}) if n.startswith("/rpc/")]
+          except Exception:report["schema_read"]="unavailable"
           (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(report,ensure_ascii=False,indent=2))
           
