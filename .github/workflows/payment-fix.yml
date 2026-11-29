@@ -1,10 +1,30 @@
 name: Validate and apply PayApp order protection
 on:
+  push:
+    branches: [fix/product-cart-confirm]
+    paths: [.github/workflows/payment-fix.yml]
   workflow_dispatch:
 permissions:
   contents: read
   id-token: write
 jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: primeval-falcon-491105-i9
+          workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Read current database readiness without changing orders
+        run: python3 patches/payment-fix/schema-check.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payment-schema-readiness
+          path: payment-schema-readiness.json
   stage:
     runs-on: ubuntu-latest
     timeout-minutes: 35
