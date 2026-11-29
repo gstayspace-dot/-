@@ -1,0 +1,29 @@
+name: Prepare photographic private storefront v2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: primeval-falcon-491105-i9
+          workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Validate and publish private storefront design
+        run: |
+          python3 patches/private-shop-v2/stage.py
+          cp private-shop-v2-stage.json patches/private-shop-v2/private-shop-v2-stage.json
+          python3 patches/private-shop-v2/promote.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: private-shop-v2-stage
+          path: |
+            private-shop-v2-stage.json
+            private-shop-v2-deployment.json
