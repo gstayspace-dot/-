@@ -18,6 +18,8 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
       - name: Build and validate exact serving source
         run: |
+          python3 patches/payment-fix/stage.py
+          cp payment-fix-stage.json patches/payment-fix/payment-fix-stage.json
           python3 patches/payment-fix/promote.py
       - uses: actions/upload-artifact@v4
         if: always()

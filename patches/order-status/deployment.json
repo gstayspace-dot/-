@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00286-diz",
+  "new_revision": "yeongjinsangsa-00290-hin",
+  "candidate_url": "https://order-status-46947092---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "order-status-46947092",
+  "generation": 290,
+  "changed_files": [
+    "app/admin/orders/LegacyOrdersPage.tsx",
+    "app/api/admin/orders/status/route.ts",
+    "lib/order-status-response.ts"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": true,
+  "responsive_order_status": true,
+  "private_mode_preserved": true,
+  "real_sms_sent_during_verification": 0,
+  "database_unchanged": true,
+  "browser_verified_before_promotion": false,
+  "live_health_verified": true
+}

@@ -1,8 +1,5 @@
 name: Improve administrator order status response
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/order-status.yml]
   workflow_dispatch:
 permissions:
   contents: read
