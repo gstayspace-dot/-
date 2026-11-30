@@ -1,8 +1,5 @@
 name: Apply verified secret entrance animation
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/cover-motion.yml]
   workflow_dispatch:
 permissions:
   contents: read

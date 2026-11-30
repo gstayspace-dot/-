@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00297-wom",
+  "new_revision": "yeongjinsangsa-00300-vaz",
+  "candidate_url": "https://cover-motion-31660729---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "cover-motion-31660729",
+  "generation": 300,
+  "changed_files": [
+    "app/components/PrivateShop.module.css"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": true,
+  "subtle_entrance_background_motion": true,
+  "private_mode_preserved": true,
+  "real_sms_sent_during_verification": 0,
+  "database_unchanged": true,
+  "browser_verified_before_promotion": true,
+  "live_health_verified": true,
+  "canonical_one_click_browser_verified": true,
+  "live_mobile_header_height": 245.1875,
+  "live_mobile_horizontal_overflow": false
+}
