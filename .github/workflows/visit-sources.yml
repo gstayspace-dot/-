@@ -1,14 +1,11 @@
-name: Apply homepage visit source reporting
+name: Check homepage visit source readiness
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/visit-sources.yml]
   workflow_dispatch:
 permissions:
   contents: read
   id-token: write
 jobs:
-  stage:
+  inspect:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -19,9 +16,8 @@ jobs:
           workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
           service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v2
-      - name: Apply validated visit source report
+      - name: Read live report readiness without creating events
         run: |
-          python3 patches/visit-sources/promote.py
           python3 patches/visit-sources/inspect-live.py
       - uses: actions/upload-artifact@v4
         if: always()

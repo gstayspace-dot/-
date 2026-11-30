@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00303-jey",
+  "new_revision": "yeongjinsangsa-00306-suv",
+  "candidate_url": "https://visit-sources-34830377---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "visit-sources-34830377",
+  "generation": 306,
+  "changed_files": [
+    "app/admin/marketing/VisitSources.tsx",
+    "app/admin/marketing/page.tsx",
+    "app/api/admin/marketing/traffic/route.ts",
+    "app/api/marketing/events/route.ts",
+    "app/s/[code]/route.ts",
+    "app/s/profile/route.ts",
+    "lib/marketing/client.ts",
+    "lib/marketing/traffic-server.ts",
+    "lib/marketing/traffic.ts"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": true,
+  "homepage_visit_sources": true,
+  "private_mode_preserved": true,
+  "real_sms_sent_during_verification": 0,
+  "database_unchanged": true,
+  "component_preview_verified_before_promotion": true,
+  "live_health_verified": true,
+  "schema_ready": false
+}
