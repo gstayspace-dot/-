@@ -1,8 +1,5 @@
 name: Inspect specified PayApp payment state
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/payment-status-audit.yml]
   workflow_dispatch:
 permissions:
   contents: read
