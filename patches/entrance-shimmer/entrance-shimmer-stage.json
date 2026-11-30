@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00300-vaz",
+  "new_revision": "yeongjinsangsa-00303-jey",
+  "candidate_url": "https://entrance-shimmer-33545410---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "entrance-shimmer-33545410",
+  "generation": 303,
+  "changed_files": [
+    "app/components/PrivateShop.module.css"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": false
+}
