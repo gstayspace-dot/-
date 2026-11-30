@@ -1,7 +1,15 @@
 {
-  "schema_ready": false,
-  "visit_count": 0,
-  "anonymous_visitors": 0,
+  "source_counts": [
+    {
+      "source": "direct",
+      "visits": 2,
+      "visitors": 2
+    }
+  ],
+  "source_totals_match": true,
+  "schema_ready": true,
+  "visit_count": 2,
+  "anonymous_visitors": 2,
   "existing_video_rows": 19,
   "existing_managers_enabled": true,
   "authenticated_report_read": true,
