@@ -22,7 +22,7 @@ with client.open(B+'/api/admin/marketing',timeout=90) as response:existing=json.
 with client.open(B+'/admin/marketing',timeout=40) as response:
  page=response.read().decode()
  assert 'visit-sources-heading' in page
-report={'schema_ready':traffic.get('ready') is True,'visit_count':traffic.get('total'),'anonymous_visitors':traffic.get('visitors'),'existing_video_rows':len(existing.get('rows',[])),'existing_managers_enabled':existing.get('managersEnabled'),'authenticated_report_read':True,'admin_section_rendered':True,'orders_changed':0,'sms_sent':0,'payments_executed':0,'traffic_events_created_by_probe':0}
+report={'source_counts':[{ 'source':row['source'],'visits':row['visits'],'visitors':row['visitors']} for row in traffic.get('rows',[]) if row.get('visits')], 'source_totals_match':sum(row['visits'] for row in traffic.get('rows',[]))==traffic.get('total'), 'schema_ready':traffic.get('ready') is True,'visit_count':traffic.get('total'),'anonymous_visitors':traffic.get('visitors'),'existing_video_rows':len(existing.get('rows',[])),'existing_managers_enabled':existing.get('managersEnabled'),'authenticated_report_read':True,'admin_section_rendered':True,'orders_changed':0,'sms_sent':0,'payments_executed':0,'traffic_events_created_by_probe':0}
 pathlib.Path('visit-sources-readiness.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 print('TRAFFIC_READINESS '+json.dumps(report,ensure_ascii=False),flush=True)
 

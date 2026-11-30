@@ -1,5 +1,8 @@
 name: Check homepage visit source readiness
 on:
+  push:
+    branches: [fix/product-cart-confirm]
+    paths: [.github/workflows/visit-sources.yml]
   workflow_dispatch:
 permissions:
   contents: read
