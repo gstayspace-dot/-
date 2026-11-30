@@ -1,8 +1,5 @@
 name: Apply verified entrance lamplight and shimmer
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/entrance-shimmer.yml]
   workflow_dispatch:
 permissions:
   contents: read

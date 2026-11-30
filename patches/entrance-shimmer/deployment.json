@@ -1,0 +1,20 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00300-vaz",
+  "new_revision": "yeongjinsangsa-00303-jey",
+  "candidate_url": "https://entrance-shimmer-33545410---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "entrance-shimmer-33545410",
+  "generation": 303,
+  "changed_files": [
+    "app/components/PrivateShop.module.css"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": true,
+  "continuous_wall_lamp_and_button_shimmer": true,
+  "private_mode_preserved": true,
+  "real_sms_sent_during_verification": 0,
+  "database_unchanged": true,
+  "browser_verified_before_promotion": true,
+  "live_health_verified": true
+}
