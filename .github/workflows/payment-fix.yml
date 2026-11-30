@@ -1,8 +1,5 @@
 name: Validate and apply PayApp order protection
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/payment-fix.yml]
   workflow_dispatch:
 permissions:
   contents: read
