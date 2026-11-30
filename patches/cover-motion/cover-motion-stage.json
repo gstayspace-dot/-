@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00297-wom",
+  "new_revision": "yeongjinsangsa-00300-vaz",
+  "candidate_url": "https://cover-motion-31660729---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "cover-motion-31660729",
+  "generation": 300,
+  "changed_files": [
+    "app/components/PrivateShop.module.css"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": false
+}
