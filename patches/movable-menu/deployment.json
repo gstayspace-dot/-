@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00306-suv",
+  "new_revision": "yeongjinsangsa-00309-muc",
+  "candidate_url": "https://movable-menu-56792035---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "movable-menu-56792035",
+  "generation": 309,
+  "changed_files": [
+    "app/components/CatalogDrawer.module.css",
+    "app/components/CatalogDrawer.tsx"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": true,
+  "vertically_movable_catalog_launcher": true,
+  "private_mode_preserved": true,
+  "real_sms_sent_during_verification": 0,
+  "database_unchanged": true,
+  "browser_verified_before_promotion": true,
+  "live_health_verified": true,
+  "live_mobile_drag_verified": true,
+  "live_click_opens_menu_verified": true
+}

@@ -1,8 +1,5 @@
 name: Apply verified movable catalog menu
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/movable-menu.yml]
   workflow_dispatch:
 permissions:
   contents: read
