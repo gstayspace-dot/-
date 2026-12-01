@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00306-suv",
+  "new_revision": "yeongjinsangsa-00309-muc",
+  "candidate_url": "https://movable-menu-56792035---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "movable-menu-56792035",
+  "generation": 309,
+  "changed_files": [
+    "app/components/CatalogDrawer.module.css",
+    "app/components/CatalogDrawer.tsx"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": false
+}
