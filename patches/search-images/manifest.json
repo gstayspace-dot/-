@@ -1,0 +1,6 @@
+{
+  "app/page.tsx": "c36363d0c2d096d579e2dbc3575a8676d4fd47b7d661e93a0335c7192f50babc",
+  "app/product/[id]/page.tsx": "7cc09263aa8c6f60d1c123582ed6abc34053189274aa70c1deff781c6274b35e",
+  "app/sitemap.xml/route.ts": "f69a32bc92897c6cbc02e02b5c3fdf9c9533ee64694627bce6e16d7332e4a5aa",
+  "lib/search-product-metadata.ts": null
+}
