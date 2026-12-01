@@ -1,0 +1,33 @@
+name: Add current Naver ownership verification without removing existing owner
+on:
+  push:
+    branches: [fix/product-cart-confirm]
+    paths: [.github/workflows/naver-ownership.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: primeval-falcon-491105-i9
+          workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build and validate exact serving source
+        run: |
+          python3 patches/naver-ownership/stage.py
+          cp naver-ownership-stage.json patches/naver-ownership/naver-ownership-stage.json
+          python3 patches/naver-ownership/promote.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naver-ownership-deployment
+          path: |
+            naver-ownership-stage.json
+            naver-ownership-deployment.json
