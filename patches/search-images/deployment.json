@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00309-muc",
+  "new_revision": "yeongjinsangsa-00312-hif",
+  "candidate_url": "https://search-images-63991162---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "search-images-63991162",
+  "generation": 312,
+  "changed_files": [
+    "app/page.tsx",
+    "app/product/[id]/page.tsx",
+    "app/sitemap.xml/route.ts",
+    "lib/search-product-metadata.ts"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": true,
+  "public_product_search_images": true,
+  "private_mode_preserved": true,
+  "real_sms_sent_during_verification": 0,
+  "database_unchanged": true,
+  "cover_ui_unchanged": true,
+  "live_health_verified": true
+}

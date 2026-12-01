@@ -1,33 +1,18 @@
-name: Apply verified product search image metadata
+name: Verify live public product search images
 on:
-  push:
-    branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/search-images.yml]
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
-  stage:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - uses: google-github-actions/auth@v2
-        with:
-          project_id: primeval-falcon-491105-i9
-          workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
-          service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
-      - uses: google-github-actions/setup-gcloud@v2
-      - name: Apply verified candidate and inspect live search metadata
-        run: |
-          python3 patches/search-images/promote.py
+      - name: Read public metadata images and sitemap without modifying the site
+        run: python3 patches/search-images/verify.py https://xn--oi2bm5bw2c73c.com
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: search-images-deployment
-          path: |
-            search-images-stage.json
-            search-images-deployment.json
-            search-images-verification.json
-
+          name: search-images-verification
+          path: search-images-verification.json

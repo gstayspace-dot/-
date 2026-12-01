@@ -1,0 +1,10 @@
+{
+  "root_product_images": 3,
+  "public_product_pages_in_sitemap": 123,
+  "product_metadata_checked": 3,
+  "same_private_cover_for_crawler_and_customer": true,
+  "canonical_home_and_shop_seo_preserved": true,
+  "public_images_fetch_without_cookie": true,
+  "real_orders_changed": 0,
+  "sms_sent": 0
+}
