@@ -1,0 +1,20 @@
+{
+  "success": true,
+  "old_revision": "yeongjinsangsa-00312-hif",
+  "new_revision": "yeongjinsangsa-00315-nuc",
+  "candidate_url": "https://naver-ownership-66182884---yeongjinsangsa-5sundngyeq-du.a.run.app",
+  "tag": "naver-ownership-66182884",
+  "generation": 315,
+  "changed_files": [
+    "app/layout.tsx"
+  ],
+  "runtime_preserved": true,
+  "public_build_arguments_preserved": true,
+  "traffic_promoted": true,
+  "existing_and_current_naver_verification_tags": true,
+  "private_mode_preserved": true,
+  "real_sms_sent_during_verification": 0,
+  "database_unchanged": true,
+  "cover_ui_unchanged": true,
+  "live_health_verified": true
+}
