@@ -1,0 +1,7 @@
+{
+  "lib/customer-navigation.ts": "5ad41b66837c72c8246a4a336e4e53fba217c14b1a44e1b48924712f88d05a81",
+  "app/components/CustomerExitGuard.tsx": "9477fd64f3cda2c44f62a203e0d68a1b9e3607d71c2bf0a737b7724d57a7861a",
+  "lib/catalog-history.ts": null,
+  "app/StorefrontPage.tsx": "c93dae7863bf72a4fd05117d334a2aa3bed572162ea88639eaa30c1adb1846d8",
+  "lib/catalog-navigation.ts": "3281e84fe768fc626aa5a092efd8e7c8b843b2507ce5faf495176c420f7725b0"
+}
