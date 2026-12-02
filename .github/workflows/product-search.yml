@@ -1,4 +1,4 @@
-name: Add complete administrator product keyword search
+name: Add complete administrator product keyword search with exact source bytes
 on:
   push:
     branches: [fix/product-cart-confirm]
@@ -31,3 +31,4 @@ jobs:
           path: |
             product-search-stage.json
             product-search-deployment.json
+
