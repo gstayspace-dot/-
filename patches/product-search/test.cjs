@@ -1,0 +1,15 @@
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert/strict');
+const source=process.argv[2],ts=require(path.join(source,'node_modules/typescript')),mod={exports:{}};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(source,'lib/admin-product-search.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,{exports:mod.exports,module:mod});
+const match=mod.exports.matchesAdminProductSearch,p={id:'ABC123',name:'코렐 무쇠 냄비',brand:'Corelle',category:'주방용품',isVisible:false};
+for(const q of ['', '냄비','corelle','주방','코렐 냄비','ｃｏｒｅｌｌｅ','abc123'])assert.equal(match(p,q),true,q);
+for(const q of ['없는상품','냄비 없는상품'])assert.equal(match(p,q),false,q);
+assert.equal(match({id:'empty',name:'기본상품'},'기본'),true);
+const route=fs.readFileSync(path.join(source,'app/api/products/legacy.ts'),'utf8');
+assert.ok(route.includes('includeHidden && !includeDetails'));
+assert.ok(route.indexOf('matchesAdminProductSearch(product, adminSearch)')<route.indexOf('matches.slice(offset, offset + limit)'));
+assert.ok(route.includes('start += 500'));
+const page=fs.readFileSync(path.join(source,'app/admin/products/LegacyProductsPage.tsx'),'utf8');
+assert.ok(page.includes('q: searchQuery'));assert.ok(page.includes('[productGroup, searchQuery]'));
+assert.ok(page.includes("searchQuery === '' && brandFilter === ''"));
+console.log('PRODUCT_SEARCH_VERIFIED: product/brand/category/ID/hidden/Unicode/multiple terms/no matches/entire server dataset before pagination/reorder guard passed');

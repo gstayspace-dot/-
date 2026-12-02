@@ -1,0 +1,6 @@
+{
+  "lib/admin-product-search.ts": null,
+  "app/admin/products/LegacyProductsPage.tsx": "d1cfdfc437fda212a983583d8ba7357ff921463f0d8a1c57eccc931c6e92adee",
+  "app/admin/products/CommerceProductsPage.tsx": "a190a031b42c5866d7a34f9521ae85652851136d9b2bdcce9c1dbce23fe84832",
+  "app/api/products/legacy.ts": "e7705da1c6210256ec631764f5924f804a94c729d5980767d4801ec0dfbd5bc9"
+}
