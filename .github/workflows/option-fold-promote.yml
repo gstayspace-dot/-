@@ -1,0 +1,23 @@
+name: Promote long option list folding to production
+on:
+  push:
+    branches: [fix/product-cart-confirm]
+    paths: [patches/option-fold/promote-approved.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: primeval-falcon-491105-i9
+          workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Move traffic with automatic rollback
+        run: python3 patches/option-fold/promote.py
