@@ -23,7 +23,13 @@ jobs:
           service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v2
       - name: Validate, build and deploy candidate without traffic
-        run: python3 patches/quick-options/stage.py
+        shell: bash
+        run: |
+          set +e
+          python3 patches/quick-options/stage.py 2>&1 | tee stage.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1500 stage.log | paste -sd ' ' -)"; fi
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

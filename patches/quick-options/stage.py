@@ -35,7 +35,7 @@ def status(base,path,method="GET",data=None):
  except urllib.error.HTTPError as error:return error.code,error.url
 
 before=service()
-assert routing(before)=={EXPECTED:100},"Production changed; inspect first"
+assert routing(before)=={EXPECTED:100},"Production changed; inspect first: "+json.dumps(routing(before))
 revision=read("run","revisions","describe",EXPECTED,"--region",REGION)
 IMAGE=revision["spec"]["containers"][0]["image"].split("@",1)[1]
 assert IMAGE.startswith("sha256:")
