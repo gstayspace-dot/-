@@ -1,4 +1,5 @@
 name: Stage same-domain product search images (no production traffic)
+# rev 2: supplier hosts that refuse downloads fall back to the original link
 # base hashes are the exact LF bytes served in production
 on:
   push:

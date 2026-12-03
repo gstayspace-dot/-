@@ -118,6 +118,9 @@ with tempfile.TemporaryDirectory(prefix="living-product-image-") as td:
  assert service()["metadata"]["generation"]==before["metadata"]["generation"],"Concurrent deployment during build"
 
  stage="deploy staged candidate (no traffic)"
+ stale=[x["tag"] for x in service()["status"]["traffic"] if str(x.get("tag","")).startswith("product-image-") and not x.get("percent")]
+ if stale:cloud("run","services","update-traffic",SERVICE,"--region",REGION,"--remove-tags",",".join(stale));print("Removed earlier staged tags: "+",".join(stale),flush=True)
+ assert routing(service())=={EXPECTED:100}
  cloud("run","deploy",SERVICE,"--image",image_tag,"--region",REGION,"--no-traffic","--tag",TAG)
  candidate=service();candidate_name=candidate["status"]["latestReadyRevisionName"]
  assert candidate_name!=EXPECTED and routing(candidate)=={EXPECTED:100},"Production traffic must not move during staging"

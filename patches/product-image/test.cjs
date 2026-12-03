@@ -22,13 +22,13 @@ let passed=0;async function test(name,run){await run();passed++;console.log('PAS
   const rows={[id]:'data:image/jpeg;base64,'+jpeg.toString('base64'),'484bed71-baa3-49bf-b697-eff2e7c3c339':'https://shop-phinf.pstatic.net/a.jpg?type=o1000_webp','45f58470-4278-4df1-ab6c-b6f29606e7ef':'https://down.example.com/a.jpg','11111111-1111-1111-1111-111111111111':'https://x.example.com/hidden.jpg'};
   const visible=[id,'484bed71-baa3-49bf-b697-eff2e7c3c339','45f58470-4278-4df1-ab6c-b6f29606e7ef'].map(i=>({id:i,hasImage:true}));let catalog=visible;
   const db={from(){let key;const q={select(){return q},eq(_,v){key=v;return q},maybeSingle(){return Promise.resolve({data:{image_url:rows[key]},error:null})}};return q}};
-  class NextResponse extends Response{};const fetched=[];
+  class NextResponse extends Response{static redirect(url,init){return new Response(null,{status:init.status,headers:{...init.headers,location:url}})}};const fetched=[];
   const realFetch=searchImage.fetchPublicImage;const fetchStub=(u)=>realFetch(u,async url=>{fetched.push(url);return url.includes('down.example')?reply(500,{}):reply(200,{'content-type':'image/jpeg'})});
   const route=load('app/og/product/[file]/route.ts',{'next/server':{NextResponse},'@/lib/supabaseClient':{supabase:db},'@/lib/search-product-metadata':{searchProducts:async()=>catalog},'@/lib/search-image':{...searchImage,fetchPublicImage:fetchStub}});
   const get=file=>route.GET(new Request('https://shop.example/og/product/'+file),{params:{file}});
   let r=await get(id+'.jpg');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/jpeg');assert.match(r.headers.get('cache-control'),/max-age=86400/);assert.deepEqual([...new Uint8Array(await r.arrayBuffer())],[...jpeg]);
   r=await get('484bed71-baa3-49bf-b697-eff2e7c3c339.jpg');assert.equal(r.status,200);assert.ok(fetched[0].includes('type=o1000')&&!fetched[0].includes('webp'));
-  assert.equal((await get('45f58470-4278-4df1-ab6c-b6f29606e7ef.jpg')).status,502);
+  r=await get('45f58470-4278-4df1-ab6c-b6f29606e7ef.jpg');assert.equal(r.status,307,'download refused: fall back to the original');assert.equal(r.headers.get('location'),'https://down.example.com/a.jpg');
   assert.equal((await get('11111111-1111-1111-1111-111111111111.jpg')).status,404,'hidden product');
   assert.equal((await get('nope.jpg')).status,404);
   catalog=null;assert.equal((await get(id+'.jpg')).status,503)});
