@@ -1,0 +1,5 @@
+{
+  "app/admin/products/LegacyProductsPage.tsx": "fd468de88bf64d95ba9c09b9b27765d830075f43e2eb9e3e73379325872eb198",
+  "app/api/products/reorder/legacy.ts": "94cc6c56a782f381312ec653a127580519ec023f0742918d369cab0e67c6f9c4",
+  "lib/product-block-order.ts": null
+}
