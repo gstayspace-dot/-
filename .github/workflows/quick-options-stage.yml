@@ -1,4 +1,5 @@
 name: Stage one-page product options (no production traffic)
+# base hashes are the exact LF bytes served in production
 on:
   push:
     branches: [fix/product-cart-confirm]
