@@ -1,0 +1,5 @@
+{
+  "lib/cash-receipt.ts": "559db6528794bdee92d19f0590fbe38e1bf4ddbb18cce4e22e22f47d33351c18",
+  "app/api/admin/orders/legacy.ts": "8674ebe1144fe76787966792b6b7ed18b23b570da6d7e5f080e6f98a83095cfd",
+  "lib/supabaseClient.ts": "57dbccf00be7945fc19865d018afeabf8e4a5073cd36a6c998d88ee7c8671d24"
+}
