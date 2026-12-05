@@ -1,5 +1,5 @@
 name: Stage typing directly into the checkout address field (no production traffic)
-# base hashes are the exact LF bytes served in production
+# rev 2: base file accepted as LF or CRLF bytes (same content)
 on:
   push:
     branches: [fix/product-cart-confirm]

@@ -64,7 +64,10 @@ with tempfile.TemporaryDirectory(prefix="living-address-type-") as td:
  hashes={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob("*") if p.is_file()}
  assert hashes.get("lib/search-image.ts")==hashlib.sha256(pathlib.Path("patches/product-image/lib/search-image.ts").read_bytes()).hexdigest(),"Serving source is not the product-image release"
  for path,expected_hash in MANIFEST.items():
-  assert hashes.get(path)==expected_hash,"Source changed for "+path
+  # Same content either way: the file was uploaded once with Windows (CRLF) line endings and never patched since.
+  allowed=expected_hash if isinstance(expected_hash,list) else [expected_hash]
+  assert hashes.get(path) in allowed,"Source changed for "+path+" ("+str(hashes.get(path))+")"
+  print("Base "+path+" matched "+("LF" if hashes.get(path)==allowed[0] else "CRLF")+" bytes",flush=True)
   target=source/path;target.parent.mkdir(parents=True,exist_ok=True)
   target.write_bytes((PATCH/path).read_bytes())
  after={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob("*") if p.is_file()}
