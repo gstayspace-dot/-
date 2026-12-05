@@ -1,0 +1,24 @@
+.git
+node_modules
+.next
+.env*
+.github
+.env.local
+.env.*.local
+.claude
+.agents
+*.zip
+*-before-image-restore.json
+aside-mcp
+aside-prototype
+tiktok-bot
+.tmp-order-template
+.deploy-kshot-20260707
+.codex-deploy-order-excel-f12bc55
+orders-current-before-image-restore.json
+products-current-before-image-restore.json
+
+# Isolated local marketing preview output
+.next-marketing-preview
+.next-live-overlay
+.next-supplier-preview

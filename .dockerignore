@@ -1,0 +1,42 @@
+# Dependencies
+node_modules
+
+# Build output
+.next
+out
+# Dev / local
+.env*.local
+.env*
+!.env.example
+*.log
+npm-debug.log*
+# Git & editor
+.git
+.gitignore
+.vscode
+.idea
+# OS
+.DS_Store
+Thumbs.db
+# Docker itself
+Dockerfile
+.dockerignore
+# Local verification data, exports and preservation copies are not app assets.
+tmp
+outputs
+tests
+*.zip
+*.tar
+*.tar.gz
+*.bak
+.agents
+.codex
+.claude
+aside-mcp
+aside-prototype
+tiktok-bot
+*-before-image-restore.json
+# Isolated local marketing preview output
+.next-marketing-preview
+.next-live-overlay
+.next-supplier-preview

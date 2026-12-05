@@ -1,0 +1,4 @@
+import * as Commerce from './commerce'
+import * as Legacy from './legacy'
+export const dynamic = 'force-dynamic'
+export const GET = process.env.COMMERCE_V2_ENABLED === 'true' ? Commerce.GET : Legacy.GET
