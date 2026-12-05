@@ -1,5 +1,5 @@
 name: Stage faster admin order list (no production traffic)
-# base hashes are the exact served bytes (from the live-source export)
+# rev 2: base hashes taken from the git blobs of live-source (exact served bytes)
 on:
   push:
     branches: [fix/product-cart-confirm]
