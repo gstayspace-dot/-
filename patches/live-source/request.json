@@ -1,1 +1,18 @@
-{"mode": "inspect", "branch": "live-source", "pass": 2}
+{
+ "mode": "publish",
+ "branch": "live-source",
+ "note": "only phone: business number already public in this repo; others placeholders",
+ "allowed_phone_files": [
+  "app/admin/orders/OrderEntry.tsx",
+  "app/api/chat/notify/route.ts",
+  "app/api/notifications/order/commerce.ts",
+  "app/api/notifications/order/legacy.ts",
+  "app/api/orders/notify/commerce.ts",
+  "app/cart/LegacyCartPage.tsx",
+  "app/components/CashReceiptFields.tsx",
+  "app/my-orders/page.tsx",
+  "lib/business-info.ts",
+  "lib/order-notification.ts",
+  "lib/sms.ts"
+ ]
+}
