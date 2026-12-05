@@ -29,6 +29,6 @@ jobs:
           set +e
           python3 patches/live-source/export.py 2>&1 | tee export.log
           status=${PIPESTATUS[0]}
-          echo "::notice::$(grep -E '^(Serving|Files|DROPPED|TOP-LEVEL|DATA-LIKE|LARGE|SECRET|PHONE|PUBLISHED)' export.log | paste -sd ' | ' - | tail -c 3800)"
+          echo "::notice::$(grep -E '^(Phone|Serving|Files|DROPPED|TOP-LEVEL|DATA-LIKE|LARGE|SECRET|PHONE|PUBLISHED)' export.log | paste -sd ' | ' - | tail -c 3800)"
           if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1200 export.log | paste -sd ' ' -)"; fi
           exit "$status"

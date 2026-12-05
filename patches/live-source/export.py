@@ -24,7 +24,7 @@ ss=build.get("sourceProvenance",{}).get("resolvedStorageSource") or build["sourc
 SOURCE="gs://"+ss["bucket"]+"/"+ss["object"]+("#"+str(ss["generation"]) if ss.get("generation") else "")
 
 # Never exported: local secrets, build output, dependencies, VCS data, archives and data dumps.
-EXCLUDE_DIRS={"node_modules",".next",".git",".claude",".agents",".vercel","out"}
+EXCLUDE_DIRS={"node_modules",".next",".git",".claude",".agents",".vercel","out","scripts"}  # scripts/: local test and preview helpers with test credentials; not part of the site
 def excluded(rel):
  parts=pathlib.PurePosixPath(rel).parts;name=parts[-1]
  if any(p in EXCLUDE_DIRS for p in parts[:-1]):return "dir"
@@ -43,6 +43,14 @@ SECRET=[("private key",re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),("stri
  ("google api key",re.compile(r"AIza[0-9A-Za-z_-]{35}")),("hard-coded secret assignment",re.compile(r"(?i)(secret|password|passwd|api_?key|token)['\"]?\s*[:=]\s*['\"][^'\"\s]{12,}['\"]"))]
 JWT=re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")
 PHONE=re.compile(r"01[016789]-?\d{3,4}-?\d{4}")
+
+import urllib.request
+PUBLIC_PHONES=set()
+for path in ["/","/policy/refund","/policy/terms","/policy/privacy"]:
+ try:
+  with urllib.request.urlopen("https://xn--oi2bm5bw2c73c.com"+path,timeout=30) as r:PUBLIC_PHONES|={re.sub(r"\D","",x) for x in PHONE.findall(r.read().decode("utf-8","replace"))}
+ except Exception:pass
+print("Phone numbers shown on the public site:",len(PUBLIC_PHONES))
 
 with tempfile.TemporaryDirectory() as td:
  root=pathlib.Path(td);archive=root/"source.archive";src=root/"src";src.mkdir()
@@ -75,8 +83,8 @@ with tempfile.TemporaryDirectory() as td:
   for tok in JWT.findall(t):
    role=jwt_role(tok)
    if role!="anon":secrets.append((rel,"jwt role="+str(role)))
-  n=len(set(PHONE.findall(t)))
-  if n:phones.append((rel,n))
+  found={re.sub(r"\D","",x) for x in PHONE.findall(t)}
+  if found:phones.append((rel,{"public":len(found&PUBLIC_PHONES),"not_public":len(found-PUBLIC_PHONES),"placeholder":len({x for x in found if re.fullmatch(r"01\d(0{7,8}|1234\d{4}|\d{3,4}0000)",x)})}))
  print("Serving revision:",REV)
  print("Files in serving source:",len(files),"kept:",len(kept))
  for why,lst in dropped.items():print("DROPPED",why,len(lst),"e.g.",", ".join(lst[:15]))
