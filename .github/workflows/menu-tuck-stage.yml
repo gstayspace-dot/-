@@ -1,5 +1,6 @@
 name: Stage menu button stepping aside from text fields (no production traffic)
 # base hashes taken from the git blobs of live-source (exact served bytes)
+# rev 2 (2026-12-06): rebuild so the candidate is newer than the temporary SMS diagnostic revisions
 on:
   push:
     branches: [fix/product-cart-confirm]
