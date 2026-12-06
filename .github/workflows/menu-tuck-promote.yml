@@ -2,7 +2,7 @@ name: Promote menu button stepping aside to production
 on:
   push:
     branches: [fix/product-cart-confirm]
-    paths: [patches/menu-tuck/promote-approved.txt]
+    paths: [patches/menu-tuck/promote-approved.txt, .github/workflows/menu-tuck-promote.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,4 +20,10 @@ jobs:
           service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v2
       - name: Move traffic with automatic rollback
-        run: python3 patches/menu-tuck/promote.py
+        shell: bash
+        run: |
+          set +e
+          python3 patches/menu-tuck/promote.py 2>&1 | tee promote.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1500 promote.log | paste -sd ' ' -)"; fi
+          exit "$status"

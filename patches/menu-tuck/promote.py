@@ -35,7 +35,8 @@ if latest!=new:
  print('Newer revisions are only the SMS diagnostic candidates:',[r['metadata']['name'] for r in newer],flush=True)
 original=read('run','revisions','describe',OLD,'--region',R)
 candidate=read('run','revisions','describe',new,'--region',R)
-assert runtime(original['spec'])==runtime(candidate['spec'])==runtime(before['spec']['template']['spec'])
+assert runtime(original['spec'])==runtime(candidate['spec']),'Candidate runtime differs from production'
+assert runtime(candidate['spec'])==runtime(before['spec']['template']['spec']),'Service template differs: '+json.dumps(sorted(k for k in set(runtime(candidate['spec']))|set(runtime(before['spec']['template']['spec'])) if runtime(candidate['spec']).get(k)!=runtime(before['spec']['template']['spec']).get(k)))
 health(candidate_url)
 promoted=False
 try:
