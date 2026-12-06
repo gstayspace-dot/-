@@ -1,4 +1,5 @@
 name: Temporary SMS diagnostic candidate (no production traffic, never promoted)
+# rev 2: network and TLS details
 on:
   push:
     branches: [fix/product-cart-confirm]
