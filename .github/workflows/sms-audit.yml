@@ -16,4 +16,7 @@ jobs:
           service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v2
       - name: Read logs and settings (changes nothing)
-        run: python3 patches/sms-audit/audit.py
+        shell: bash
+        run: |
+          python3 patches/sms-audit/audit.py > out.txt 2>&1; echo "exit=$?" >> out.txt
+          python3 patches/sms-audit/annotate.py out.txt

@@ -4,7 +4,8 @@ import json,re,subprocess,collections
 P="primeval-falcon-491105-i9";R="asia-northeast3";S="yeongjinsangsa"
 def cloud(*a):
  p=subprocess.run(["gcloud",*a,"--project",P,"--quiet","--format=json"],capture_output=True,text=True,timeout=600)
- if p.returncode:raise SystemExit("Cloud command failed: "+" ".join(a[:3])+"\n"+p.stderr[-500:])
+ if p.returncode:
+  print("Cloud command failed:"," ".join(a[:4]),"|",mask(p.stderr[-600:]));return []
  return json.loads(p.stdout or "null")
 def mask(t):
  t=re.sub(r"\d[\d-]{6,}\d",lambda m:"#"*len(m.group()),str(t))
