@@ -17,7 +17,6 @@ print("Secret versions:",(run("secrets","versions","list",ref["name"],"--format=
 key=(run("secrets","versions","access",ref.get("key","latest"),"--secret",ref["name"]) or "").strip()
 print("Key readable:",bool(key))
 if not key:raise SystemExit(0)
-print("::add-mask::"+key)
 uid=env["KSHOT_USER_ID"]["value"];sender=re.sub(r"\D","",env["KSHOT_SENDER"]["value"])
 def post(url,fields):
  b="----"+uuid.uuid4().hex;body=b"".join(("--"+b+"\r\nContent-Disposition: form-data; name=\""+k+"\"\r\n\r\n"+str(v)+"\r\n").encode() for k,v in fields.items())+("--"+b+"--\r\n").encode()
