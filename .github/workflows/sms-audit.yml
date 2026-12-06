@@ -2,7 +2,7 @@ name: Read-only order SMS audit
 on:
   push:
     branches: [fix/product-cart-confirm]
-    paths: [.github/workflows/sms-audit.yml, patches/sms-audit/audit.py]
+    paths: [.github/workflows/sms-audit.yml, patches/sms-audit/**]
 permissions: {contents: read, id-token: write}
 jobs:
   inspect:
