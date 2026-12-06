@@ -26,7 +26,13 @@ OLD=next(iter(serving))
 tagged=[x for x in before['status']['traffic'] if str(x.get('tag','')).startswith('menu-tuck-')]
 assert len(tagged)==1,'Exactly one staged menu-tuck candidate expected'
 new=tagged[0]['revisionName'];tag=tagged[0]['tag'];candidate_url=tagged[0]['url']
-assert before['status']['latestReadyRevisionName']==new,'A newer revision exists; inspect first'
+latest=before['status']['latestReadyRevisionName']
+if latest!=new:
+ # Only the temporary, never-promoted SMS diagnostic revisions (2026-12-06) may be newer than the staged candidate.
+ cand_time=read('run','revisions','describe',new,'--region',R)['metadata']['creationTimestamp']
+ newer=[r for r in read('run','revisions','list','--service',S,'--region',R,'--limit','20') if r['metadata']['creationTimestamp']>cand_time]
+ assert newer and all(':sms-probe-' in r['spec']['containers'][0]['image'] or 'sms-probe-' in r['spec']['containers'][0]['image'] for r in newer),'A newer non-diagnostic revision exists; inspect first'
+ print('Newer revisions are only the SMS diagnostic candidates:',[r['metadata']['name'] for r in newer],flush=True)
 original=read('run','revisions','describe',OLD,'--region',R)
 candidate=read('run','revisions','describe',new,'--region',R)
 assert runtime(original['spec'])==runtime(candidate['spec'])==runtime(before['spec']['template']['spec'])
