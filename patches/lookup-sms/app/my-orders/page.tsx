@@ -26,11 +26,22 @@ const STATUS_STYLE: Record<string, string> = {
   '배송완료': 'bg-gray-100  text-gray-600',
 }
 
+// The customer types digits only; hyphens appear by themselves (same on phone and PC).
+// 010-1234-5678, 011-123-4567, 02-123-4567, 02-1234-5678
 function formatPhone(raw: string) {
-  const digits = raw.replace(/\D/g, '').slice(0, 11)
-  if (digits.length < 4) return digits
-  if (digits.length < 8) return `${digits.slice(0, 3)}-${digits.slice(3)}`
-  return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`
+  const all = raw.replace(/\D/g, '')
+  const head = all.startsWith('02') ? 2 : 3
+  const digits = all.slice(0, head + 8)
+  const rest = digits.slice(head)
+  if (!rest) return digits
+  if (rest.length <= 3) return `${digits.slice(0, head)}-${rest}`
+  // 3-digit middle block until the number is long enough for a 4-digit one.
+  const middle = rest.length === 8 ? 4 : 3
+  return `${digits.slice(0, head)}-${rest.slice(0, middle)}-${rest.slice(middle)}`
+}
+
+function phoneComplete(value: string) {
+  return /^(02-\d{3,4}|0\d{2}-\d{3,4})-\d{4}$/.test(value)
 }
 
 // Website orders store digits only (01012345678); administrator orders store 010-1234-5678.
@@ -58,8 +69,8 @@ export default function MyOrdersPage() {
   const [saveMsg, setSaveMsg] = useState('')
 
   async function lookupOrders() {
-    const q = phone.trim()
-    if (!q) return
+    const q = formatPhone(phone)
+    if (!phoneComplete(q)) return
     setSearching(true)
     setSearched(false)
 
@@ -129,10 +140,14 @@ export default function MyOrdersPage() {
           <RecentCommerceOrders />
           {/* Phone lookup */}
           <div className="px-5 pt-6 pb-4">
-            <p className="text-xs text-gray-500 mb-3">주문 시 입력한 전화번호로 주문 내역을 조회합니다.</p>
+            <p className="text-xs text-gray-500 mb-3">주문 시 입력한 전화번호로 주문 내역을 조회합니다. 숫자만 입력하면 하이픈(-)은 자동으로 들어갑니다.</p>
             <div className="flex gap-2">
               <input
                 type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                maxLength={13}
+                aria-label="주문 시 입력한 전화번호"
                 value={phone}
                 onChange={e => setPhone(formatPhone(e.target.value))}
                 onKeyDown={e => { if (e.key === 'Enter') lookupOrders() }}
@@ -141,7 +156,7 @@ export default function MyOrdersPage() {
               />
               <button
                 onClick={lookupOrders}
-                disabled={searching || !phone.trim()}
+                disabled={searching || !phoneComplete(phone)}
                 className="text-white font-black px-5 py-3 rounded-xl text-sm active:scale-95 transition-all disabled:opacity-40"
                 style={{ background: 'linear-gradient(135deg,#ff6a00,#e53935)' }}
               >

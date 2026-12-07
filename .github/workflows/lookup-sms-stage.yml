@@ -1,4 +1,5 @@
 name: Stage order lookup fix and SMS time limit (no production traffic)
+# rev 2: phone number box adds hyphens by itself; lookup waits for a whole number
 on:
   push:
     branches: [fix/product-cart-confirm]

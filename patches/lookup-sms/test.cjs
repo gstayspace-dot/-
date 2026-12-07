@@ -15,6 +15,20 @@ for (const [input, stored] of [['010-1234-5678', '01012345678'], ['010-1234-5678
   assert.ok(phoneVariants(input).includes(stored), input + ' must find ' + stored)
 assert.ok(!phoneVariants('010-1234-5678').includes('010-1234-5679'))
 
+// Typing digits (or pasting any form) shows one hyphenated form; the button waits for a whole number.
+const fmt = page.match(/function formatPhone[\s\S]*?\n}\n/)[0], done = page.match(/function phoneComplete[\s\S]*?\n}\n/)[0]
+const { formatPhone, phoneComplete } = vm.runInNewContext(tx(fmt + done) + ';({ formatPhone, phoneComplete })')
+const typed = s => { let v = ''; for (const ch of s) v = formatPhone(v + ch); return v }
+for (const [input, shown] of [['01012345678', '010-1234-5678'], ['0111234567', '011-123-4567'], ['021234567', '02-123-4567'], ['0212345678', '02-1234-5678'], ['010123', '010-123'], ['0101234', '010-123-4']])
+  assert.equal(typed(input), shown, 'typing ' + input)
+assert.equal(formatPhone('010 1234 5678'), '010-1234-5678'); assert.equal(formatPhone('+82)010-1234-56789'), '820-1012-3456')
+assert.equal(formatPhone('010-1234-56789'), '010-1234-5678', 'extra digits are dropped')
+assert.ok(phoneComplete('010-1234-5678') && phoneComplete('02-123-4567') && phoneComplete('011-123-4567'))
+assert.ok(!phoneComplete('010-123-4') && !phoneComplete('010-1234'))
+assert.match(page, /inputMode="numeric"/)
+assert.match(page, /disabled=\{searching \|\| !phoneComplete\(phone\)\}/)
+for (const n of ['01012345678', '0111234567', '0212345678']) assert.ok(phoneVariants(formatPhone(n)).includes(n), 'typed number finds the digit-only order ' + n)
+
 const smsCode = tx(fs.readFileSync(path.join(source, 'lib/sms.ts'), 'utf8'))
 function loadSms(fetchImpl, timeoutMs) {
   const mod = { exports: {} }
