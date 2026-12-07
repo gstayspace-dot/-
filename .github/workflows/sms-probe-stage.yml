@@ -1,5 +1,5 @@
 name: Temporary SMS diagnostic candidate (no production traffic, never promoted)
-# rev 3: report the outgoing IP address (no keys, no SMS)
+# rev 4: after the vendor firewall fix, test-mode KShot reach (nothing delivered or charged)
 on:
   push:
     branches: [fix/product-cart-confirm]
