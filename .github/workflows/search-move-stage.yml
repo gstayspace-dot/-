@@ -1,5 +1,5 @@
 name: Stage admin move-while-searching (no production traffic)
-# rev 1
+# rev 2: same code, rebuilt so it is newer than the SMS diagnostic candidate
 on:
   push:
     branches: [fix/product-cart-confirm]
