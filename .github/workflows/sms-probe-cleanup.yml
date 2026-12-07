@@ -1,5 +1,5 @@
 name: Remove temporary SMS diagnostic candidate
-# rev 2: remove the egress IP check candidate
+# rev 3: remove the post-firewall-fix diagnostic tag
 on:
   push:
     branches: [fix/product-cart-confirm]
