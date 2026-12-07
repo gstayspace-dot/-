@@ -10,7 +10,8 @@ const KSHOT_TIMEOUT_MS = 8000
 
 async function kshotFetch(url: string, body: FormData) {
   try {
-    return await fetch(url, { method: 'POST', body, cache: 'no-store', signal: AbortSignal.timeout(KSHOT_TIMEOUT_MS) })
+    // Always POST (KShot accepts sends only by POST); a redirect would silently turn it into GET, so refuse redirects.
+    return await fetch(url, { method: 'POST', body, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(KSHOT_TIMEOUT_MS) })
   } catch (error) {
     const name = error instanceof Error ? error.name : ''
     if (name === 'TimeoutError' || name === 'AbortError') throw new Error('문자 서버(KShot) 응답이 8초 안에 오지 않았습니다. 발송 여부를 확인한 뒤 필요하면 재발송해주세요.')

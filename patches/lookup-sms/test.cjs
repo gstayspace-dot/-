@@ -53,7 +53,7 @@ function loadSms(fetchImpl, timeoutMs) {
   await assert.rejects(sms.sendSms([{ to: '01012345678', text: 'a' }]), /연결하지 못했습니다/)
   // Normal answer: sent, then the delivery check finds no failure.
   const calls = []
-  sms = loadSms(async (url, init) => { calls.push([url, init.signal instanceof AbortSignal]); return new Response(url.includes('sms_list') ? JSON.stringify({ result_code: 508 }) : JSON.stringify({ result_code: 1, msg_id: 7 }), { status: 200 }) })
+  sms = loadSms(async (url, init) => { calls.push([url, init.signal instanceof AbortSignal]); assert.equal(init.method, 'POST', 'KShot calls must be POST'); assert.equal(init.redirect, 'error'); assert.ok(init.body instanceof FormData); return new Response(url.includes('sms_list') ? JSON.stringify({ result_code: 508 }) : JSON.stringify({ result_code: 1, msg_id: 7 }), { status: 200 }) })
   const out = await sms.sendSms([{ to: '010-1234-5678', text: 'a' }])
   assert.equal(out.length, 1)
   assert.ok(calls.every(c => c[1]), 'every KShot call has a time limit')

@@ -1,5 +1,5 @@
 name: Stage order lookup fix and SMS time limit (no production traffic)
-# rev 2: phone number box adds hyphens by itself; lookup waits for a whole number
+# rev 3: KShot calls are always POST and refuse redirects (a redirect would turn POST into GET)
 on:
   push:
     branches: [fix/product-cart-confirm]
