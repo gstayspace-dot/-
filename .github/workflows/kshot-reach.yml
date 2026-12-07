@@ -1,0 +1,15 @@
+name: Reach KShot from outside Google Cloud (no credentials)
+on:
+  push:
+    branches: [fix/product-cart-confirm]
+    paths: [.github/workflows/kshot-reach.yml]
+permissions: {contents: read}
+jobs:
+  reach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Connect to munjaro.net (no key, nothing sent)
+        run: |
+          ip=$(curl -s -m 10 https://api.ipify.org || echo unknown)
+          r=$(curl -s -m 20 -o /tmp/b -w "%{http_code} connect=%{time_connect}s" -X POST -F user_id=reach-test https://munjaro.net/apis/send/ 2>&1 || echo "failed exit=$?")
+          echo "::notice title=GitHub runner (Microsoft Azure, USA)::egress ${ip} | ${r} | $(head -c 200 /tmp/b 2>/dev/null)"
