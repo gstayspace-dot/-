@@ -1,5 +1,5 @@
 name: Stage purchase-order grouping of numbered warehouses (no production traffic)
-# rev 3: also option suppliers follow the representative, sold-out representative stops its options
+# rev 4: on a changed base file, show how the serving file differs
 on:
   push:
     branches: [fix/product-cart-confirm]

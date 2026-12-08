@@ -66,6 +66,18 @@ with tempfile.TemporaryDirectory(prefix="living-supplier-group-") as td:
  assert hashes.get("lib/sms.ts")==hashlib.sha256(pathlib.Path("patches/lookup-sms/lib/sms.ts").read_bytes()).hexdigest(),"Serving source lost the lookup-sms release"
  assert hashes.get("app/api/products/legacy.ts")==hashlib.sha256(pathlib.Path("patches/search-move/app/api/products/legacy.ts").read_bytes()).hexdigest(),"Serving source is not the search-move release"
  assert hashes.get("app/admin/products/LegacyProductsPage.tsx")==hashlib.sha256(pathlib.Path("patches/search-drag/app/admin/products/LegacyProductsPage.tsx").read_bytes()).hexdigest(),"Serving source is not the search-drag release"
+ mismatched=[path for path,expected in MANIFEST.items() if hashes.get(path) not in (expected if isinstance(expected,list) else [expected])]
+ if mismatched:
+  # Show how the serving file differs from the expected base (public source code only), then stop.
+  import difflib,urllib.parse
+  base_ref={"app/api/products/legacy.ts":"patches/search-move/app/api/products/legacy.ts","app/admin/products/LegacyProductsPage.tsx":"patches/search-drag/app/admin/products/LegacyProductsPage.tsx"}
+  for path in mismatched:
+   ref=base_ref.get(path)
+   expected_text=pathlib.Path(ref).read_text(encoding="utf-8") if ref else urllib.request.urlopen("https://raw.githubusercontent.com/gstayspace-dot/-/live-source/"+urllib.parse.quote(path),timeout=30).read().decode("utf-8")
+   serving=(source/path).read_text(encoding="utf-8") if (source/path).exists() else ""
+   diff=list(difflib.unified_diff(expected_text.replace(chr(13),"").splitlines(),serving.replace(chr(13),"").splitlines(),"expected","serving",n=1,lineterm=""))
+   print("::notice title=diff "+path+"::"+(" ‖ ".join(diff[:60])[:3500] or "line endings only"),flush=True)
+  raise RuntimeError("Serving source differs for: "+", ".join(mismatched))
  for path,expected_hash in MANIFEST.items():
   # Same content either way: the file was uploaded once with Windows (CRLF) line endings and never patched since.
   allowed=expected_hash if isinstance(expected_hash,list) else [expected_hash]
