@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { ShippingSupplier } from '@/lib/shipping-quote'
 import { supplierOrderGroup } from '@/lib/supplier-order-export'
-// Warehouses like 수입원_G-1, 수입원_G-2 share one purchase-order choice ("수입원_G").
+// Warehouses like 수입원_S-부산창고, 수입원_S-2 share one purchase-order choice ("수입원_S").
 function orderGroups(suppliers: ShippingSupplier[]) {
   const groups = new Map<string, string[]>()
   for (const supplier of suppliers) { const name = supplierOrderGroup(supplier.name); groups.set(name, [...(groups.get(name) ?? []), supplier.id]) }
@@ -32,7 +32,7 @@ export default function SupplierOrderExport() {
       <label className="flex-1 min-w-36 text-xs text-gray-600">배송처<select aria-label="발주서 배송처" value={supplier} onChange={e => setSupplier(e.target.value)} className="block w-full border rounded-lg p-2 text-sm bg-white"><option value="all">전체 배송처 (배송처별 정렬)</option><option value="default">기본배송</option>{orderGroups(suppliers).map(group => <option key={group.name} value={group.ids.join(',')}>{group.ids.length > 1 ? `${group.name} (출고지 ${group.ids.length}곳 합침)` : group.name}</option>)}</select></label>
       <button type="button" disabled={busy || !from || !to || from > to} onClick={() => void download()} className="rounded-lg bg-blue-600 text-white text-sm font-bold px-4 py-2 disabled:opacity-40">{busy ? '생성 중…' : '배송처별 엑셀 다운로드'}</button>
     </div>
-    <p className="mt-2 text-xs text-gray-500">기존 발주서와 같은 9개 열의 엑셀 통합문서(.xlsx)로 저장합니다. 전체 배송처는 배송처별 시트로 나뉩니다. 이름 끝에 -1, -2가 붙은 출고지(예: 수입원_G-1)는 배송비만 따로 받고 발주서는 수입원_G와 한 시트로 묶습니다. 한국시간 주문일 기준이며, 과거 배송처 기록이 없는 주문은 현재 상품 배송처로 분류합니다.</p>
+    <p className="mt-2 text-xs text-gray-500">기존 발주서와 같은 9개 열의 엑셀 통합문서(.xlsx)로 저장합니다. 전체 배송처는 배송처별 시트로 나뉩니다. 이름에 -가 있는 출고지(예: 수입원_S-부산창고)는 배송비만 따로 받고, 발주서는 - 앞 이름(수입원_S)이 같은 곳끼리 한 시트로 묶습니다. 한국시간 주문일 기준이며, 과거 배송처 기록이 없는 주문은 현재 상품 배송처로 분류합니다.</p>
     {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
   </section>
 }

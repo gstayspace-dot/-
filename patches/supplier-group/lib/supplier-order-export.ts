@@ -7,11 +7,14 @@ export type SupplierExportRow = {
 }
 /**
  * One purchase-order destination can ship from several warehouses. Warehouses named
- * "수입원_G-1", "수입원_G-2" keep their own shipping fees but share the "수입원_G" order sheet.
+ * "수입원_S-부산창고", "수입원_S-1" keep their own shipping fees but share the "수입원_S"
+ * order sheet: everything before the first "-" is the order destination.
  */
 export function supplierOrderGroup(name: string | null | undefined) {
   const trimmed = (name ?? '').trim()
-  return trimmed.replace(/\s*-\s*\d+$/, '').trim() || trimmed
+  const at = trimmed.indexOf('-')
+  const head = at > 0 ? trimmed.slice(0, at).trim() : ''
+  return head && trimmed.slice(at + 1).trim() ? head : trimmed
 }
 export function exportDateRange(from: string, to: string) {
   const valid = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
