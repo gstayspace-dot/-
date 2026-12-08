@@ -23,7 +23,7 @@ function isSafeUrl(value: string) {
   }
 }
 
-function renderDescription(description: string) {
+function renderDescription(description: string, productName: string) {
   return description.split(/\r?\n/).map((line, index) => {
     const trimmed = line.trim()
     if (!trimmed) return <div key={index} className="h-2" />
@@ -31,7 +31,7 @@ function renderDescription(description: string) {
     const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(((?:https?:\/\/|data:image\/(?:gif|jpeg|png|webp);base64,)[^)]+)\)$/)
     if (imageMatch && isSafeUrl(imageMatch[2])) {
       return (
-        <img key={index} src={imageMatch[2]} alt={imageMatch[1] || '상품 상세 이미지'} className="w-full rounded-xl object-contain" loading="lazy" />
+        <img key={index} src={imageMatch[2]} alt={imageMatch[1] ? `${productName} ${imageMatch[1]}` : `${productName} 상세 이미지`} className="w-full rounded-xl object-contain" loading="lazy" />
       )
     }
 
@@ -42,7 +42,7 @@ function renderDescription(description: string) {
 
     if (isSafeUrl(trimmed)) {
       if (IMAGE_URL_PATTERN.test(trimmed)) {
-        return <img key={index} src={trimmed} alt="상품 상세 이미지" className="w-full rounded-xl object-contain" loading="lazy" />
+        return <img key={index} src={trimmed} alt={`${productName} 상세 이미지`} className="w-full rounded-xl object-contain" loading="lazy" />
       }
       return <a key={index} href={trimmed} target="_blank" rel="noreferrer" className="block text-orange-600 underline underline-offset-2 break-all">{trimmed}</a>
     }
@@ -51,10 +51,10 @@ function renderDescription(description: string) {
   })
 }
 
-export default function ProductDetailPage({ params }: { params: { id: string } }) {
+export default function ProductDetailPage({ params, initialProduct }: { params: { id: string }; initialProduct?: LiveProduct | null }) {
   const router = useRouter()
-  const [product, setProduct] = useState<LiveProduct | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [product, setProduct] = useState<LiveProduct | null>(initialProduct ?? null)
+  const [loading, setLoading] = useState(!initialProduct)
   const [cartCount, setCartCount] = useState(0)
 
   useEffect(() => {
@@ -62,6 +62,9 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   }, [])
 
   useEffect(() => {
+    // The server already rendered this product; only a screen opened without it
+    // (or a failed server read) asks the browser to load it.
+    if (initialProduct) return
     const controller = new AbortController()
     setLoading(true); setProduct(null)
     fetch('/api/products/' + params.id + '/configuration', { cache: 'no-store', signal: controller.signal })
@@ -69,7 +72,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
       .catch(() => { /* The unavailable state below offers navigation back. */ })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [params.id])
+  }, [params.id, initialProduct])
 
   if (loading) {
     return (
@@ -174,9 +177,14 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
           {/* Price section */}
           <div className="px-5 pt-5 pb-4 bg-white">
-            <h2 className="text-base font-extrabold text-gray-900 leading-snug mb-3">
+            <h2 className="text-base font-extrabold text-gray-900 leading-snug mb-2">
               {product.name}
             </h2>
+            {(product.brand || product.category) && (
+              <p className="mb-3 text-xs font-semibold text-gray-400">
+                {[product.brand, product.category].filter(Boolean).join(' · ')}
+              </p>
+            )}
             <div className="flex items-end gap-3 mb-2">
               <span className="text-[30px] font-black text-red-500 leading-none">
                 ₩{product.livePrice.toLocaleString()}
@@ -242,7 +250,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
               <div className="px-5 py-5 bg-white">
                 <h3 className="text-sm font-extrabold text-gray-800 mb-3">상품 상세 설명</h3>
                 <div className="space-y-3 text-sm overflow-hidden">
-                  {renderDescription(product.description)}
+                  {renderDescription(product.description, product.name)}
                 </div>
               </div>
               <div className="h-2 bg-gray-100" />

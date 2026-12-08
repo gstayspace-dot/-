@@ -4,7 +4,10 @@
   "app/admin/orders/SupplierOrderExport.tsx": "409c2d98f4b4005a0762ad71381a9fc403f882b7ff34ae64cb56ae9b46a84f7f",
   "app/api/products/[id]/legacy.ts": "f052b1a354d45a95a93b23290cc056f591200266a468d00151fc0b08196568f8",
   "app/api/products/legacy.ts": "22ae8a44625491e55052fb099ff7962092b8290940fda0a3f5fdc95a48dbcf8a",
-  "app/product/[id]/LegacyProductPage.tsx": "de89e1faf1c3566deb8688e25553e42683be2718fcc6bd0eecbc1423514d822b",
+  "app/product/[id]/LegacyProductPage.tsx": [
+    "41cfead28c094552b0857d25576dff83fd1b6d101d87d374a2428a1c438d18e4",
+    "2031b6889b2138bb30bcb0275bf5260085f727620f8d2412fa96421225bd0b98"
+  ],
   "app/components/ConfiguredPurchase.tsx": "2ee169cb250c7802ec8d44c4e40af9377561fcdac83100883e94951ceedfc9bb",
   "lib/shipping-server.ts": "2a04e9b3b0c8404300d093e0e37b399c10d299e227a8196cf7948526824c22be",
   "app/admin/products/LegacyProductsPage.tsx": "f80327bf3961fd49565e9261b21d6dc403218901cdebc954708d06d4ebf4ed34",

@@ -1,5 +1,5 @@
 name: Stage purchase-order grouping of numbered warehouses (no production traffic)
-# rev 4: on a changed base file, show how the serving file differs
+# rev 5: product page base is the serving file (SEO edits kept)
 on:
   push:
     branches: [fix/product-cart-confirm]
