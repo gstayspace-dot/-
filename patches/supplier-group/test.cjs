@@ -44,4 +44,33 @@ assert.ok(ui.includes("value={group.ids.join(',')}"), 'dropdown offers one choic
 // Shipping is still charged per warehouse (supplier row), untouched by this change.
 const quote = fs.readFileSync(path.join(source, 'lib/shipping-quote.ts'), 'utf8')
 assert.ok(!quote.includes('supplierOrderGroup'))
-console.log('supplier-group: 수입원_G-1 shares the 수입원_G purchase order, shipping stays per warehouse')
+
+// Option products follow the representative's supplier; a sold-out representative stops its options.
+const { bundleSupplierFollowers, soldOutThroughRepresentative } = load('lib/bundle-rules')
+const cfg = (variants, addons = []) => ({ purchaseConfig: { variants: variants.map(productId => ({ productId, label: productId })), addons: addons.map(productId => ({ productId, label: productId })) } })
+const registry = {
+  rep: { ...cfg(['v1', 'v2'], ['a1', 'shared']), isSoldOut: true },
+  other: cfg(['shared', 'o1']),
+  nested: cfg(['n1']),
+  rep2: cfg(['nested']),
+}
+assert.deepEqual(bundleSupplierFollowers(registry, 'rep'), ['v1', 'v2', 'a1'], 'shared option keeps its own supplier')
+assert.deepEqual(bundleSupplierFollowers(registry, 'rep2'), [], 'a representative inside another bundle keeps its supplier')
+assert.deepEqual(bundleSupplierFollowers(registry, 'missing'), [])
+assert.equal(soldOutThroughRepresentative(registry, 'v1'), true)
+assert.equal(soldOutThroughRepresentative(registry, 'a1'), true)
+assert.equal(soldOutThroughRepresentative(registry, 'shared'), false, 'still sold through the other representative')
+assert.equal(soldOutThroughRepresentative(registry, 'o1'), false)
+assert.equal(soldOutThroughRepresentative(registry, 'rep'), false, 'standalone product is judged by its own flag')
+
+const read = rel => fs.readFileSync(path.join(source, rel), 'utf8')
+const patchRoute = read('app/api/products/[id]/legacy.ts')
+assert.ok(patchRoute.includes('bundleSupplierFollowers(await readProductMetaRegistry(), product.id)') && patchRoute.includes(".update({ supplier_id: supplierId }).in('id', changed)"), 'saving a representative moves its options to the same supplier')
+assert.ok(patchRoute.includes("!metaOnly && Object.prototype.hasOwnProperty.call(body, 'supplierId')"), 'only full product saves touch suppliers')
+assert.ok(read('lib/shipping-server.ts').includes('soldOutThroughRepresentative(registry, id)'), 'checkout refuses options of a sold-out representative')
+assert.ok(read('app/api/products/legacy.ts').includes('quantity: includeHidden ? product.quantity : product.isSoldOut ? 0 : group?.variants.length ?'), 'list shows no stock for a sold-out representative')
+const purchase = read('app/components/ConfiguredPurchase.tsx')
+assert.ok(purchase.includes("if (representativeSoldOut) throw Error('현재 품절된 상품입니다.')") && purchase.includes('productIsSoldOut(p) || representativeSoldOut}'), 'product page blocks a sold-out representative')
+assert.ok(read('app/product/[id]/LegacyProductPage.tsx').includes('product.isSoldOut === true || (productIsSoldOut(product)'), 'stock box says 품절')
+assert.ok(read('app/admin/products/LegacyProductsPage.tsx').includes('saved.supplierFollowers > 0'), 'admin is told how many options moved')
+console.log('supplier-group: options follow the representative supplier, sold-out representative stops its options; 수입원_G-1 shares the 수입원_G purchase order, shipping stays per warehouse')

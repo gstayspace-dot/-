@@ -1,5 +1,5 @@
 name: Stage purchase-order grouping of numbered warehouses (no production traffic)
-# rev 2: group by the name before the first "-" (수입원_S-명칭)
+# rev 3: also option suppliers follow the representative, sold-out representative stops its options
 on:
   push:
     branches: [fix/product-cart-confirm]

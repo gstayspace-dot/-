@@ -1,4 +1,4 @@
-"""Stage purchase-order grouping of numbered warehouses (수입원_G-1 → 수입원_G) on a copy of the exact serving source. Never moves production traffic."""
+"""Stage purchase-order grouping (수입원_S-명칭 → 수입원_S), option suppliers following the representative, and sold-out representatives stopping their options, on a copy of the exact serving source. Never moves production traffic."""
 import copy,hashlib,json,os,pathlib,re,shutil,stat,subprocess,tarfile,tempfile,urllib.error,urllib.request,zipfile
 PROJECT="primeval-falcon-491105-i9"; REGION="asia-northeast3"; SERVICE="yeongjinsangsa"
 DOMAINS=["https://yeongjinsangsa-865821327055.asia-northeast3.run.app","https://xn--oi2bm5bw2c73c.com"]
