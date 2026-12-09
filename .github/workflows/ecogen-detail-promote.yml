@@ -1,0 +1,29 @@
+name: Promote One-top Ecogen detail image and page to production
+on:
+  push:
+    branches: [fix/product-cart-confirm]
+    paths: [patches/ecogen-detail/promote-approved.txt, .github/workflows/ecogen-detail-promote.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: primeval-falcon-491105-i9
+          workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Move traffic with automatic rollback
+        shell: bash
+        run: |
+          set +e
+          python3 patches/ecogen-detail/promote.py 2>&1 | tee promote.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1500 promote.log | paste -sd ' ' -)"; fi
+          exit "$status"

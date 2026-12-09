@@ -1,0 +1,1 @@
+Owner requested production deployment on 2026-12-09 ("실제 배포 및 접속 검증까지 완료해"); candidate ecogen-detail-03854477 from stage run 48303854477.
