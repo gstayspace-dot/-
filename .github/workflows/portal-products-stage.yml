@@ -1,5 +1,5 @@
 name: Stage representative product photos under the secret entrance (no production traffic)
-# rev 1
+# rev 2
 on:
   push:
     branches: [fix/product-cart-confirm]
