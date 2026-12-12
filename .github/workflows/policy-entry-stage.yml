@@ -1,0 +1,39 @@
+name: Stage entrance button wording and policy operator details (no production traffic)
+# rev 1
+on:
+  push:
+    branches: [fix/product-cart-confirm]
+    paths: [.github/workflows/policy-entry-stage.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: primeval-falcon-491105-i9
+          workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Validate, build and deploy candidate without traffic
+        shell: bash
+        run: |
+          set +e
+          python3 patches/policy-entry/stage.py 2>&1 | tee stage.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1500 stage.log | paste -sd ' ' -)"; fi
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: policy-entry-stage
+          path: policy-entry-stage.json
+          if-no-files-found: ignore

@@ -1,0 +1,17 @@
+{
+  "app/components/PrivatePortal.tsx": [
+    ["<span>{screen === 'cover' ? '시크릿 쇼핑 입장하기' : '쇼핑 시작하기'}</span>", "<span className={screen === 'cover' ? styles.enterButtonCover : undefined}>{screen === 'cover' ? '가입 없이 오늘 특가 바로 열기' : '쇼핑 시작하기'}</span>", 1]
+  ],
+  "app/components/PrivateShop.module.css": [
+    ["@@APPEND@@", ".enterButton>span.enterButtonCover{letter-spacing:-1px}\n@media(max-width:520px){.enterButton>span.enterButtonCover{font-size:17px;letter-spacing:-.9px}}\n@media(max-width:359px){.enterButton>span.enterButtonCover{font-size:15px;letter-spacing:-.8px}}\n", 1]
+  ],
+  "app/policy/terms/page.tsx": [
+    ["영진상사 라이브쇼핑", "리빙라방", 2], ["'영진상사'", "'바이미니'", 1], ["'최영진'", "'배문정'", 1], ["'032-327-1116'", "'010-3332-8459'", 1]
+  ],
+  "app/policy/privacy/page.tsx": [
+    ["영진상사 라이브쇼핑", "리빙라방", 2], ["'영진상사'", "'바이미니'", 1], ["'최영진'", "'배문정'", 1], ["'032-327-1116'", "'010-3332-8459'", 1]
+  ],
+  "app/policy/refund/page.tsx": [
+    ["영진상사 라이브쇼핑", "리빙라방", 2], ["'영진상사'", "'바이미니'", 1], ["'최영진'", "'배문정'", 1], ["'032-327-1116'", "'010-3332-8459'", 1]
+  ]
+}
