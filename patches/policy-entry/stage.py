@@ -81,7 +81,8 @@ with tempfile.TemporaryDirectory(prefix="living-policy-entry-") as td:
     assert new not in text,"Already appended in "+path
     text+=new;continue
    found=text.count(old)
-   assert found==count,path+": expected "+str(count)+" of "+old+", found "+str(found)
+   # A list means "any of these": the serving file may already carry this wording (metadata was renamed earlier).
+   assert found in (count if isinstance(count,list) else [count]),path+": expected "+str(count)+" of "+old+", found "+str(found)
    text=text.replace(old,new)
   for word in ["영진상사","최영진","032-327-1116","시크릿 쇼핑 입장하기"]:assert word not in text,path+" still has "+word
   diff=[l for l in difflib.unified_diff(original.splitlines(),text.splitlines(),lineterm="",n=0) if l[:1] in "+-" and not l.startswith(("+++","---"))]

@@ -1,5 +1,5 @@
 name: Stage entrance button wording and policy operator details (no production traffic)
-# rev 1
+# rev 2
 on:
   push:
     branches: [fix/product-cart-confirm]
