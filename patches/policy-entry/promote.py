@@ -45,7 +45,7 @@ try:
  final=service();assert routing(final)=={new:100}
  for base in ['https://yeongjinsangsa-865821327055.asia-northeast3.run.app','https://xn--oi2bm5bw2c73c.com']:
   with urllib.request.urlopen(urllib.request.Request(base+'/',headers={'User-Agent':'Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)'}),timeout=40) as r:home=r.read().decode('utf-8')
-  assert 'data-private-portal="true"' in home and 'data-policy-entry="true"' in home,'Live entrance check failed on '+base
+  assert 'data-private-portal="true"' in home and 'data-portal-products="true"' in home,'Live entrance check failed on '+base
   assert '가입 없이 오늘 특가 바로 열기' in home,'Live entrance wording missing on '+base
   with urllib.request.urlopen(base+'/policy/terms',timeout=40) as r:assert '바이미니' in r.read().decode('utf-8'),'Live policy check failed on '+base
   print('Live entrance with product photos OK on '+base,flush=True)

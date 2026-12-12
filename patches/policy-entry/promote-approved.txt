@@ -1,1 +1,2 @@
 Owner requested production deployment on 2026-12-13 (button wording + policy operator 바이미니, "운영 배포까지 완료"); candidate policy-entry-93040815 from stage run 48993040815.
+Rerun after fixing the live check marker name (data-portal-products); production was restored automatically by the first run.
