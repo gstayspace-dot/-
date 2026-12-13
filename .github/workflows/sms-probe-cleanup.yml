@@ -1,5 +1,5 @@
 name: Remove temporary SMS diagnostic candidate
-# rev 3: remove the post-firewall-fix diagnostic tag
+# rev 4: remove the 2026-12-13 order SMS check tag
 on:
   push:
     branches: [fix/product-cart-confirm]
