@@ -1,0 +1,6 @@
+{
+  "app/api/payapp/feedback/route.ts": [
+    ["import { recordMarketingPayment } from '@/lib/marketing/server'\n", "import { recordMarketingPayment } from '@/lib/marketing/server'\nimport { notifyAdminCardPaid } from '@/lib/payapp-admin-notice'\n", 1],
+    ["  if (state === '4') await recordMarketingPayment(id, 'payapp', paymentTotal)\n", "  if (state === '4') await recordMarketingPayment(id, 'payapp', paymentTotal)\n  // First verified approval only (the conditional update above succeeds once): text the administrator.\n  if (state === '4') await notifyAdminCardPaid(id)\n", 1]
+  ]
+}
