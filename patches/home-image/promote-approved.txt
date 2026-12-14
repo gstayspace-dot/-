@@ -1,1 +1,1 @@
-Approved by the owner on 2026-12-03 for candidate home-image-52138878 (stage run 47052138878).
+Owner requested build and production deploy on 2026-12-14 (square Naver main image); candidate from stage run 49231765340.
