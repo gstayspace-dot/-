@@ -1,0 +1,32 @@
+name: Read-only - which Google front end serves the shop domain (http port 80 resets)
+# rev 1
+on:
+  push:
+    branches: [fix/product-cart-confirm]
+    paths: [.github/workflows/http-redirect-inspect.yml]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: primeval-falcon-491105-i9
+          workload_identity_provider: projects/865821327055/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@primeval-falcon-491105-i9.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: List front-end resources (names, addresses, targets only)
+        shell: bash
+        run: |
+          P=primeval-falcon-491105-i9
+          n(){ echo "::notice title=$1::$(cat | tr '\n' ' ' | cut -c1-3000)"; }
+          gcloud compute addresses list --project $P --format="value(name,address,addressType,status)" 2>&1 | n addresses
+          gcloud compute forwarding-rules list --project $P --global --format="value(name,IPAddress,portRange,target.basename())" 2>&1 | n global-forwarding-rules
+          gcloud compute target-http-proxies list --project $P --format="value(name,urlMap.basename())" 2>&1 | n http-proxies
+          gcloud compute target-https-proxies list --project $P --format="value(name,urlMap.basename(),sslCertificates.map().basename())" 2>&1 | n https-proxies
+          gcloud compute url-maps list --project $P --format="value(name,defaultService.basename(),defaultUrlRedirect.httpsRedirect)" 2>&1 | n url-maps
+          gcloud beta run domain-mappings list --project $P --region asia-northeast3 --format="value(metadata.name,spec.routeName)" 2>&1 | n run-domain-mappings
+          gcloud compute ssl-certificates list --project $P --format="value(name,type,managed.domains.list(),managed.status)" 2>&1 | n certificates
