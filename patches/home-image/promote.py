@@ -29,7 +29,8 @@ new=tagged[0]['revisionName'];tag=tagged[0]['tag'];candidate_url=tagged[0]['url'
 assert before['status']['latestReadyRevisionName']==new,'A newer revision exists; inspect first'
 original=read('run','revisions','describe',OLD,'--region',R)
 candidate=read('run','revisions','describe',new,'--region',R)
-assert runtime(original['spec'])==runtime(candidate['spec'])==runtime(before['spec']['template']['spec'])
+assert runtime(original['spec'])==runtime(candidate['spec']),'Candidate runtime differs from production'
+assert runtime(candidate['spec'])==runtime(before['spec']['template']['spec']),'Service template differs: '+json.dumps(sorted(k for k in set(runtime(candidate['spec']))|set(runtime(before['spec']['template']['spec'])) if runtime(candidate['spec']).get(k)!=runtime(before['spec']['template']['spec']).get(k)))
 health(candidate_url)
 promoted=False
 try:
@@ -42,7 +43,14 @@ try:
    if attempt==5:raise
    time.sleep(5)
  final=service();assert routing(final)=={new:100}
- assert runtime(final['spec']['template']['spec'])==runtime(original['spec'])
+ for base in ['https://yeongjinsangsa-865821327055.asia-northeast3.run.app','https://xn--oi2bm5bw2c73c.com']:
+  with urllib.request.urlopen(urllib.request.Request(base+'/',headers={'User-Agent':'Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)'}),timeout=40) as r:home=r.read().decode('utf-8')
+  assert 'data-private-portal="true"' in home and 'data-portal-products="true"' in home,'Live entrance check failed on '+base
+  assert '가입 없이 오늘 특가 바로 열기' in home,'Live entrance wording missing on '+base
+  with urllib.request.urlopen(base+'/policy/terms',timeout=40) as r:assert '바이미니' in r.read().decode('utf-8'),'Live policy check failed on '+base
+  with urllib.request.urlopen(base+'/og/home.jpg',timeout=40) as r:assert len(r.read())==474804,'Live square home image missing on '+base
+  assert '"logo":"https://xn--oi2bm5bw2c73c.com/og/home.jpg"' in home,'Live JSON-LD logo missing on '+base
+  print('Live entrance with product photos OK on '+base,flush=True)
  cloud('run','services','update-traffic',S,'--region',R,'--remove-tags',tag)
  report={'success':True,'old_revision':OLD,'new_revision':new,'traffic_promoted':True,'runtime_preserved':True,'live_health_verified':True,'database_writes':0}
  pathlib.Path('home-image-deployment.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))

@@ -1,1 +1,26 @@
-{}
+{
+  "lib/search-product-metadata.ts": [
+    [
+      "// Fixed homepage representative image on this domain (1200x630 JPEG, served directly with 200).",
+      "// Fixed homepage representative image on this domain (1000x1000 square JPEG, served directly with 200).",
+      1
+    ],
+    [
+      "export const HOME_SEARCH_IMAGE = {url:SEARCH_ORIGIN+'/og/home.jpg',width:1200,height:630,",
+      "export const HOME_SEARCH_IMAGE = {url:SEARCH_ORIGIN+'/og/home.jpg',width:1000,height:1000,",
+      1
+    ]
+  ],
+  "lib/structured-data.ts": [
+    [
+      "      { '@type': 'Organization', name: SEARCH_BRAND_NAME, url: `${origin}/` },",
+      "      { '@type': 'Organization', name: SEARCH_BRAND_NAME, url: `${origin}/`, logo: `${origin}/og/home.jpg`, image: `${origin}/og/home.jpg` },",
+      1
+    ],
+    [
+      "      { '@type': 'WebSite', name: SEARCH_BRAND_NAME, url: `${origin}/`, inLanguage: 'ko-KR', ",
+      "      { '@type': 'WebSite', name: SEARCH_BRAND_NAME, url: `${origin}/`, image: `${origin}/og/home.jpg`, inLanguage: 'ko-KR', ",
+      1
+    ]
+  ]
+}

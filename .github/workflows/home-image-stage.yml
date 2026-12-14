@@ -1,5 +1,5 @@
 name: Stage square Naver main image and JSON-LD logo (no production traffic)
-# rev 1
+# rev 2
 on:
   push:
     branches: [fix/product-cart-confirm]
@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          INSPECT=1 python3 patches/home-image/stage.py 2>&1 | tee stage.log
+          python3 patches/home-image/stage.py 2>&1 | tee stage.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1500 stage.log | paste -sd ' ' -)"; fi
           exit "$status"

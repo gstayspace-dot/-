@@ -209,6 +209,14 @@ with tempfile.TemporaryDirectory(prefix="living-home-image-") as td:
  code,_=status(candidate_url,"/api/payapp/feedback","POST",b"userid=x&linkkey=x&linkval=x")
  assert code in (400,401,503),"PayApp callback must refuse unsigned requests (got "+str(code)+")"
  print("Unsigned PayApp callback refused with "+str(code),flush=True)
+ with urllib.request.urlopen(urllib.request.Request(candidate_url+"/og/home.jpg",headers=YETI),timeout=40) as response:
+  body=response.read();assert response.status==200 and response.headers.get("Content-Type","").startswith("image/jpeg")
+ assert hashlib.sha256(body).hexdigest()==hashlib.sha256((PATCH/"public/og/home.jpg").read_bytes()).hexdigest() and len(body)==474804,"Square home image not served"
+ assert '<meta property="og:image:width" content="1000"' in home and '<meta property="og:image:height" content="1000"' in home,"Home image size tags"
+ ld=[json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>',home,re.S)]
+ graph=next(x["@graph"] for x in ld if "@graph" in x);org=next(x for x in graph if x["@type"]=="Organization");site=next(x for x in graph if x["@type"]=="WebSite")
+ assert org["logo"].endswith("/og/home.jpg") and org["image"]==org["logo"] and site["image"]==org["logo"],"JSON-LD logo/image"
+ print("Square home image, 1000x1000 tags and JSON-LD logo/image verified: "+org["logo"],flush=True)
  print("Candidate health matches production; option saving, reordering and admin page require login; production untouched",flush=True)
  report={"success":True,"old_revision":EXPECTED,"new_revision":candidate_name,"candidate_url":candidate_url,"tag":TAG,"generation":candidate["metadata"]["generation"],"changed_files":sorted(MANIFEST),"runtime_preserved":True,"public_build_arguments_preserved":True,"traffic_promoted":False,"database_writes":0}
  pathlib.Path("home-image-stage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
