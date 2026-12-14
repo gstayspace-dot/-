@@ -1,5 +1,5 @@
 name: Stage square Naver main image and JSON-LD logo (no production traffic)
-# rev 2
+# rev 3
 on:
   push:
     branches: [fix/product-cart-confirm]
