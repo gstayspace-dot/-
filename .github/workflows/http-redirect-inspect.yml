@@ -1,5 +1,5 @@
 name: Read-only - which Google front end serves the shop domain (http port 80 resets)
-# rev 1
+# rev 2
 on:
   push:
     branches: [fix/product-cart-confirm]
@@ -23,10 +23,6 @@ jobs:
         run: |
           P=primeval-falcon-491105-i9
           n(){ echo "::notice title=$1::$(cat | tr '\n' ' ' | cut -c1-3000)"; }
-          gcloud compute addresses list --project $P --format="value(name,address,addressType,status)" 2>&1 | n addresses
-          gcloud compute forwarding-rules list --project $P --global --format="value(name,IPAddress,portRange,target.basename())" 2>&1 | n global-forwarding-rules
-          gcloud compute target-http-proxies list --project $P --format="value(name,urlMap.basename())" 2>&1 | n http-proxies
-          gcloud compute target-https-proxies list --project $P --format="value(name,urlMap.basename(),sslCertificates.map().basename())" 2>&1 | n https-proxies
-          gcloud compute url-maps list --project $P --format="value(name,defaultService.basename(),defaultUrlRedirect.httpsRedirect)" 2>&1 | n url-maps
-          gcloud beta run domain-mappings list --project $P --region asia-northeast3 --format="value(metadata.name,spec.routeName)" 2>&1 | n run-domain-mappings
-          gcloud compute ssl-certificates list --project $P --format="value(name,type,managed.domains.list(),managed.status)" 2>&1 | n certificates
+          T=$(gcloud auth print-access-token)
+          curl -s -H "Authorization: Bearer $T" "https://asia-northeast3-run.googleapis.com/apis/domains.cloudrun.com/v1/namespaces/$P/domainmappings" | python3 -c "import sys,json;d=json.load(sys.stdin);print([(x['metadata']['name'],x['spec'].get('routeName'),x['spec'].get('certificateMode'),[(r.get('type'),r.get('rrdata')) for r in x.get('status',{}).get('resourceRecords',[])],[(c['type'],c['status']) for c in x.get('status',{}).get('conditions',[])]) for x in d.get('items',[])] if 'items' in d else d)" 2>&1 | n run-domain-mappings
+          curl -s -H "Authorization: Bearer $T" "https://firebasehosting.googleapis.com/v1beta1/projects/$P/sites" | head -c 1500 | n firebase-sites
