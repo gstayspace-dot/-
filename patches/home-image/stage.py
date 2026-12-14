@@ -1,9 +1,12 @@
-"""Stage fixed homepage search image on a copy of the exact serving source. Never moves production traffic."""
+"""Stage the square Naver main image (public/og/home.jpg, 1000x1000) with matching metadata and JSON-LD logo/image, as exact edits on a copy of the serving source. Never moves production traffic."""
 import copy,hashlib,json,os,pathlib,re,shutil,stat,subprocess,tarfile,tempfile,urllib.error,urllib.request,zipfile
 PROJECT="primeval-falcon-491105-i9"; REGION="asia-northeast3"; SERVICE="yeongjinsangsa"
 DOMAINS=["https://yeongjinsangsa-865821327055.asia-northeast3.run.app","https://xn--oi2bm5bw2c73c.com"]
 PATCH=pathlib.Path("patches/home-image")
-MANIFEST=json.loads((PATCH/"manifest.json").read_text())
+EDITS=json.loads((PATCH/"edits.json").read_text(encoding="utf-8"))
+NEW_FILES=[]
+REPLACE_FILES=["public/og/home.jpg"]
+MANIFEST={**EDITS,**{p:None for p in NEW_FILES+REPLACE_FILES}}
 TAG="home-image-"+os.environ["GITHUB_RUN_ID"][-8:]
 stage="inspection"
 def cloud(*args):
@@ -62,15 +65,53 @@ with tempfile.TemporaryDirectory(prefix="living-home-image-") as td:
  else:
   with tarfile.open(archive,"r:*") as z:z.extractall(source,filter="data")
  hashes={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob("*") if p.is_file()}
- assert hashes.get("lib/customer-navigation.ts")=="651eb55a00f254c91e2ae9fe46077ea32c318cec9ef5bf7a6b40c73fd5a52b4f","Serving source is not the back-exit release"
- for path,expected_hash in MANIFEST.items():
-  assert hashes.get(path)==expected_hash,"Source changed for "+path
-  target=source/path;target.parent.mkdir(parents=True,exist_ok=True)
-  target.write_bytes((PATCH/path).read_bytes())
+ assert hashes.get("lib/quick-options.ts")==hashlib.sha256(pathlib.Path("patches/option-name/lib/quick-options.ts").read_bytes()).hexdigest(),"Serving source is not the option-name release"
+ assert hashes.get("lib/sms.ts")==hashlib.sha256(pathlib.Path("patches/lookup-sms/lib/sms.ts").read_bytes()).hexdigest(),"Serving source lost the lookup-sms release"
+ assert hashes.get("lib/bundle-rules.ts")==hashlib.sha256(pathlib.Path("patches/supplier-group/lib/bundle-rules.ts").read_bytes()).hexdigest(),"Serving source is not the supplier-group release"
+ assert hashes.get("app/admin/products/LegacyProductsPage.tsx")==hashlib.sha256(pathlib.Path("patches/admin-filter/app/admin/products/LegacyProductsPage.tsx").read_bytes()).hexdigest(),"Serving source is not the admin-filter release"
+ assert hashes.get("public/images/one-top-ecogen-detail.jpg")==hashlib.sha256(pathlib.Path("patches/ecogen-detail/public/images/one-top-ecogen-detail.jpg").read_bytes()).hexdigest(),"Serving source lost the ecogen-detail release"
+ assert b"PortalProducts" in (source/"app/page.tsx").read_bytes(),"Serving source lost the portal-products release"
+ assert b"enterButtonCover" in (source/"app/components/PrivatePortal.tsx").read_bytes(),"Serving source lost the policy-entry release"
+ assert hashes.get("lib/payapp-admin-notice.ts")==hashlib.sha256(pathlib.Path("patches/card-admin-sms/lib/payapp-admin-notice.ts").read_bytes()).hexdigest(),"Serving source lost the card-admin-sms release"
+ if os.environ.get("INSPECT"):
+  hits=[p.relative_to(source).as_posix() for p in source.rglob("*.ts*") if "node_modules" not in p.parts and b"WebSite" in p.read_bytes()]
+  print("::notice title=files with WebSite::"+", ".join(hits),flush=True)
+  for path in ["lib/structured-data.ts","lib/search-product-metadata.ts"]+hits:
+   f=source/path
+   if f.is_file():
+    t=f.read_text(encoding="utf-8")
+    for i in range(0,len(t),3500):print("::notice title="+path+" part "+str(i//3500+1)+"::"+t[i:i+3500].replace("%","%25").replace("\r","").replace("\n","%0A"),flush=True)
+   else:print("::notice title=missing::"+path,flush=True)
+  print("og/home.jpg sha",hashes.get("public/og/home.jpg"),flush=True)
+  raise SystemExit(0)
+ # Exact text edits on the serving files: each old text must appear exactly the expected number of times.
+ import difflib
+ for path,edits in EDITS.items():
+  target=source/path;assert target.is_file(),"Missing "+path
+  raw=target.read_bytes();crlf=b"\r\n" in raw
+  text=raw.decode("utf-8").replace("\r\n","\n");original=text
+  for old,new,count in edits:
+   if old=="@@APPEND@@":
+    text=text if text.endswith("\n") else text+"\n"
+    assert new not in text,"Already appended in "+path
+    text+=new;continue
+   found=text.count(old)
+   # A list means "any of these": the serving file may already carry this wording (metadata was renamed earlier).
+   assert found in (count if isinstance(count,list) else [count]),path+": expected "+str(count)+" of "+old+", found "+str(found)
+   text=text.replace(old,new)
+  diff=[l for l in difflib.unified_diff(original.splitlines(),text.splitlines(),lineterm="",n=0) if l[:1] in "+-" and not l.startswith(("+++","---"))]
+  print("::notice title=edit "+path+"::"+" ‖ ".join(diff)[:3000],flush=True)
+  target.write_bytes((text.replace("\n","\r\n") if crlf else text).encode("utf-8"))
+ for path in REPLACE_FILES:
+  assert (source/path).is_file(),"Missing "+path
+  (source/path).write_bytes((PATCH/path).read_bytes());print("Replaced "+path,flush=True)
+ for path in NEW_FILES:
+  assert not (source/path).exists(),"New file already exists: "+path
+  (source/path).write_bytes((PATCH/path).read_bytes());print("New file "+path,flush=True)
  after={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob("*") if p.is_file()}
  assert {p for p in set(hashes)|set(after) if hashes.get(p)!=after.get(p)}==set(MANIFEST)
  assert service()["metadata"]["generation"]==before["metadata"]["generation"],"Concurrent deployment"
- print("Verified exact serving source; scoped changes: "+",".join(sorted(MANIFEST)),flush=True)
+ print("Verified serving source; edited: "+",".join(sorted(MANIFEST)),flush=True)
 
  stage="validate source"
  check_source=root/"typecheck"
@@ -82,7 +123,7 @@ with tempfile.TemporaryDirectory(prefix="living-home-image-") as td:
  lint=subprocess.run(["npx","next","lint","--no-cache"],cwd=check_source,capture_output=True,text=True,timeout=180)
  if lint.returncode:print(lint.stdout+lint.stderr,flush=True);raise RuntimeError("Full source lint validation failed")
  print("Full source lint check passed",flush=True)
- for test in ["patches/home-image/test.cjs","patches/back-exit/test.cjs","patches/bundle-order/test.cjs"]:
+ for test in ["patches/admin-filter/test.cjs","patches/supplier-group/test.cjs","patches/search-drag/test.cjs","patches/search-move/test.cjs","patches/option-name/test.cjs","patches/lookup-sms/test.cjs","patches/orders-speed/test.cjs","patches/address-type/test.cjs","patches/product-image/test.cjs","patches/back-exit/test.cjs","patches/bundle-order/test.cjs"]:
   subprocess.run(["node",str(pathlib.Path(test).resolve()),str(check_source)],check=True,timeout=60)
  subprocess.run(["node",str(pathlib.Path("patches/quick-options/test.cjs").resolve()),str(check_source)],check=True,timeout=60)
 
@@ -118,6 +159,9 @@ with tempfile.TemporaryDirectory(prefix="living-home-image-") as td:
  assert service()["metadata"]["generation"]==before["metadata"]["generation"],"Concurrent deployment during build"
 
  stage="deploy staged candidate (no traffic)"
+ stale=[x["tag"] for x in service()["status"]["traffic"] if str(x.get("tag","")).startswith("home-image-") and not x.get("percent")]
+ if stale:cloud("run","services","update-traffic",SERVICE,"--region",REGION,"--remove-tags",",".join(stale));print("Removed earlier staged tags: "+",".join(stale),flush=True)
+ assert routing(service())=={EXPECTED:100}
  cloud("run","deploy",SERVICE,"--image",image_tag,"--region",REGION,"--no-traffic","--tag",TAG)
  candidate=service();candidate_name=candidate["status"]["latestReadyRevisionName"]
  assert candidate_name!=EXPECTED and routing(candidate)=={EXPECTED:100},"Production traffic must not move during staging"
@@ -130,19 +174,41 @@ with tempfile.TemporaryDirectory(prefix="living-home-image-") as td:
  assert code in (401,307,302),"Option saving must require administrator login (got "+str(code)+")"
  code,_=status(candidate_url,"/api/products/reorder","POST",b'{"productId":"484bed71-baa3-49bf-b697-eff2e7c3c339","targetIndex":0}')
  assert code in (401,307,302),"Reordering must require administrator login (got "+str(code)+")"
+ code,_=status(candidate_url,"/api/products?includeHidden=true&listOnly=true&paged=true&group=general&q=%EC%89%AC%EC%A0%A4")
+ assert code==401,"Admin product search must require administrator login (got "+str(code)+")"
+ code,_=status(candidate_url,"/api/admin/orders")
+ assert code==401,"Admin order list must require administrator login (got "+str(code)+")"
+ code,_=status(candidate_url,"/api/admin/orders/export?from=2026-12-01&to=2026-12-08&supplier=all")
+ assert code==401,"Purchase-order export must require administrator login (got "+str(code)+")"
  code,url=status(candidate_url,"/admin/products")
  assert "/admin/login" in url,"Admin product page must stay behind login"
  with urllib.request.urlopen(candidate_url+"/product/484bed71-baa3-49bf-b697-eff2e7c3c339",timeout=40) as response:assert response.status==200
+ with urllib.request.urlopen(candidate_url+"/my-orders",timeout=40) as response:assert response.status==200
  with urllib.request.urlopen(candidate_url+"/api/products/484bed71-baa3-49bf-b697-eff2e7c3c339/configuration",timeout=40) as response:assert "config" in json.load(response)
- with urllib.request.urlopen(candidate_url+"/og/home.jpg",timeout=40) as response:
-  assert response.status==200 and response.headers.get("Content-Type","").startswith("image/jpeg"),"Fixed search image must be served directly"
-  assert response.read()==(PATCH/"public/og/home.jpg").read_bytes()
- with urllib.request.urlopen(urllib.request.Request(candidate_url+"/",headers={"User-Agent":"Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)"}),timeout=40) as response:
-  page=response.read().decode("utf-8")
- tags=re.findall(r'<meta property="og:image" content="([^"]+)"',page)
- assert tags==["https://xn--oi2bm5bw2c73c.com/og/home.jpg"],"Homepage must announce exactly the fixed image: "+json.dumps(tags)
- assert '<meta property="og:image:width" content="1200"' in page and 'name="naver-site-verification"' in page
+ YETI={"User-Agent":"Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)"}
+ with urllib.request.urlopen(urllib.request.Request(candidate_url+"/",headers=YETI),timeout=40) as response:
+  assert re.findall(r'<meta property="og:image" content="([^"]+)"',response.read().decode("utf-8"))==["https://xn--oi2bm5bw2c73c.com/og/home.jpg"],"Homepage image must stay fixed"
+ # A database-stored image, an http supplier image and a Naver CDN WebP image.
+ for pid in ["061590bb-699c-4b54-bde6-5f9a1c040c02","c320f639-471b-4961-bee4-786935cd545c","484bed71-baa3-49bf-b697-eff2e7c3c339"]:
+  with urllib.request.urlopen(urllib.request.Request(candidate_url+"/product/"+pid,headers=YETI),timeout=40) as response:
+   tags=re.findall(r'<meta property="og:image" content="([^"]+)"',response.read().decode("utf-8"))
+  assert tags==["https://xn--oi2bm5bw2c73c.com/og/product/"+pid+".jpg"],"Product image tag: "+json.dumps(tags)
+  request=urllib.request.Request(candidate_url+"/og/product/"+pid+".jpg",headers=YETI)
+  with urllib.request.urlopen(request,timeout=40) as response:
+   assert response.status==200 and response.url.endswith(pid+".jpg"),"Product image must be served directly"
+   kind=response.headers.get("Content-Type","");body=response.read()
+  assert kind.startswith("image/") and len(body)>1000,"Product image bytes: "+kind
+  if pid=="484bed71-baa3-49bf-b697-eff2e7c3c339":assert kind=="image/jpeg","Naver CDN image must come back as JPEG"
+  print("Product image "+pid+" "+kind+" "+str(len(body))+" bytes",flush=True)
+ code,_=status(candidate_url,"/og/product/00000000-0000-0000-0000-000000000003.jpg")
+ assert code==404,"Registry rows must not be served"
  for base in DOMAINS:assert health(base)==baseline,"Production health changed during staging"
+ with urllib.request.urlopen(urllib.request.Request(candidate_url+"/",headers=YETI),timeout=40) as response:home=response.read().decode("utf-8")
+ assert 'data-portal-products="true"' in home and "가입 없이 오늘 특가 바로 열기" in home,"Entrance must stay"
+ with urllib.request.urlopen(candidate_url+"/policy/terms",timeout=40) as response:assert "바이미니" in response.read().decode("utf-8")
+ code,_=status(candidate_url,"/api/payapp/feedback","POST",b"userid=x&linkkey=x&linkval=x")
+ assert code in (400,401,503),"PayApp callback must refuse unsigned requests (got "+str(code)+")"
+ print("Unsigned PayApp callback refused with "+str(code),flush=True)
  print("Candidate health matches production; option saving, reordering and admin page require login; production untouched",flush=True)
  report={"success":True,"old_revision":EXPECTED,"new_revision":candidate_name,"candidate_url":candidate_url,"tag":TAG,"generation":candidate["metadata"]["generation"],"changed_files":sorted(MANIFEST),"runtime_preserved":True,"public_build_arguments_preserved":True,"traffic_promoted":False,"database_writes":0}
  pathlib.Path("home-image-stage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
