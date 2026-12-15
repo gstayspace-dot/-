@@ -4,8 +4,8 @@ PROJECT="primeval-falcon-491105-i9"; REGION="asia-northeast3"; SERVICE="yeongjin
 DOMAINS=["https://yeongjinsangsa-865821327055.asia-northeast3.run.app","https://xn--oi2bm5bw2c73c.com"]
 PATCH=pathlib.Path("patches/image-seo")
 EDITS=json.loads((PATCH/"edits.json").read_text(encoding="utf-8"))
-NEW_FILES=["app/icon.png","app/apple-icon.png"]
-REPLACE_FILES=["app/favicon.ico"]
+NEW_FILES=[]
+REPLACE_FILES=[]
 MANIFEST={**EDITS,**{p:None for p in NEW_FILES+REPLACE_FILES}}
 TAG="image-seo-"+os.environ["GITHUB_RUN_ID"][-8:]
 stage="inspection"
@@ -213,15 +213,20 @@ with tempfile.TemporaryDirectory(prefix="living-image-seo-") as td:
  assert code in (400,401,503),"PayApp callback must refuse unsigned requests (got "+str(code)+")"
  print("Unsigned PayApp callback refused with "+str(code),flush=True)
  with urllib.request.urlopen(urllib.request.Request(candidate_url+"/og/home.jpg",headers=YETI),timeout=40) as response:assert len(response.read())==474804,"Square home image must stay"
- for path,kind,local in [("/favicon.ico","image/","app/favicon.ico"),("/icon.png","image/png","app/icon.png"),("/apple-icon.png","image/png","app/apple-icon.png")]:
-  with urllib.request.urlopen(urllib.request.Request(candidate_url+path,headers=YETI),timeout=40) as response:
-   body=response.read();assert response.status==200 and response.headers.get("Content-Type","").startswith(kind),path+" "+response.headers.get("Content-Type","")
-  assert body==(PATCH/local).read_bytes(),path+" bytes differ"
- icons=re.findall(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>',home)
- assert any("/icon.png" in x for x in icons) and any("apple-touch-icon" in x for x in icons),"Icon links: "+json.dumps(icons)
- assert '<meta name="description" content="주방·생활용품 시크릿몰 리빙라방. 정해진 기간에만 열리는 특가, 가입 없이 바로 만나보세요."/>' in home,"Short description missing"
- assert "공개되지 않았던" not in home,"Old description still present"
- print("Pot icon served at favicon/icon/apple-icon; links: "+" ".join(icons),flush=True)
+ with urllib.request.urlopen(candidate_url+"/icon.png",timeout=40) as response:assert response.read()==pathlib.Path("patches/site-icon/app/icon.png").read_bytes(),"Site icon must stay"
+ with urllib.request.urlopen(urllib.request.Request(candidate_url+"/sitemap.xml",headers=YETI),timeout=60) as response:sitemap=response.read().decode("utf-8")
+ import xml.etree.ElementTree as ET
+ root_el=ET.fromstring(sitemap);ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9","i":"http://www.google.com/schemas/sitemap-image/1.1"}
+ urls=root_el.findall("s:url",ns);imgs=[u.find("i:image/i:loc",ns) for u in urls]
+ products=[u for u in urls if "/product/" in u.find("s:loc",ns).text]
+ with_img=[(u.find("s:loc",ns).text,u.find("i:image/i:loc",ns).text) for u in products if u.find("i:image/i:loc",ns) is not None]
+ assert len(products)>100 and len(with_img)>100,"Image sitemap: "+str(len(products))+" products, "+str(len(with_img))+" images"
+ assert urls[0].find("i:image/i:loc",ns).text=="https://xn--oi2bm5bw2c73c.com/og/home.jpg"
+ for page,img in with_img[:3]:
+  assert img=="https://xn--oi2bm5bw2c73c.com/og/product/"+page.rsplit("/",1)[1]+".jpg",img
+  with urllib.request.urlopen(urllib.request.Request(candidate_url+img.split(".com",1)[1],headers=YETI),timeout=40) as response:
+   assert response.status==200 and response.url.endswith(".jpg") and response.headers.get("Content-Type","").startswith("image/jpeg"),img
+ print("Image sitemap: "+str(len(products))+" products, "+str(len(with_img))+" with same-domain JPEG images",flush=True)
  print("Candidate health matches production; option saving, reordering and admin page require login; production untouched",flush=True)
  report={"success":True,"old_revision":EXPECTED,"new_revision":candidate_name,"candidate_url":candidate_url,"tag":TAG,"generation":candidate["metadata"]["generation"],"changed_files":sorted(MANIFEST),"runtime_preserved":True,"public_build_arguments_preserved":True,"traffic_promoted":False,"database_writes":0}
  pathlib.Path("image-seo-stage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))

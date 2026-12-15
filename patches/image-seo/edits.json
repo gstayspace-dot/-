@@ -1,1 +1,19 @@
-{}
+{
+  "app/sitemap.xml/route.ts": [
+    [
+      "function entry(path:string,lastModified?:string) { return `<url><loc>${xmlText(SEARCH_ORIGIN+path)}</loc>${lastModified?`<lastmod>${xmlText(lastModified)}</lastmod>`:''}</url>` }",
+      "// An image entry points a collector at the same-domain JPEG (served directly with 200) for that page.\nfunction entry(path:string,lastModified?:string,image?:string) { return `<url><loc>${xmlText(SEARCH_ORIGIN+path)}</loc>${lastModified?`<lastmod>${xmlText(lastModified)}</lastmod>`:''}${image?`<image:image><image:loc>${xmlText(image)}</image:loc></image:image>`:''}</url>` }",
+      1
+    ],
+    [
+      "  const urls = [...paths.map(path=>entry(path,newest)), ...(products || []).map(product=>entry('/product/'+encodeURIComponent(product.id),product.lastModified))].join('')",
+      "  const urls = [...paths.map(path=>entry(path,newest,path==='/'?SEARCH_ORIGIN+'/og/home.jpg':undefined)), ...(products || []).map(product=>entry('/product/'+encodeURIComponent(product.id),product.lastModified,product.hasImage?product.image:undefined))].join('')",
+      1
+    ],
+    [
+      "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">",
+      "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:image=\"http://www.google.com/schemas/sitemap-image/1.1\">",
+      1
+    ]
+  ]
+}
