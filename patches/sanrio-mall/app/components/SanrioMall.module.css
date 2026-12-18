@@ -48,3 +48,25 @@
   .button, .button::after, .sparkle { animation: none; }
   .sparkle { opacity: 0.8; }
 }
+/* Product card mark: 산리오MALL products stay distinguishable in every list. */
+.card { box-shadow: 0 0 0 2px #f9a8d4, 0 0 0 4px rgba(236, 72, 153, 0.18); }
+.badge {
+  position: absolute;
+  z-index: 20;
+  right: 8px;
+  top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: linear-gradient(115deg, #f472b6, #fbcfe8 30%, #ec4899 55%, #f9a8d4 80%, #db2777);
+  background-size: 220% 100%;
+  text-shadow: 0 1px 1px rgba(131, 24, 67, 0.5);
+  box-shadow: 0 2px 6px rgba(236, 72, 153, 0.4);
+  animation: sheen 6s ease-in-out infinite;
+}
+@media (min-width: 640px) { .badge { font-size: 12px; padding: 4px 10px; } }
+@media (prefers-reduced-motion: reduce) { .badge { animation: none; } }

@@ -49,6 +49,11 @@
    1
   ],
   [
+   "import { DEFAULT_CATALOG_VIEW, readCatalogView, catalogViewUrl, type CatalogView } from '@/lib/catalog-navigation'",
+   "import { DEFAULT_CATALOG_VIEW, readCatalogView, catalogViewUrl, type CatalogView } from '@/lib/catalog-navigation'\nimport { isSanrioMall } from '@/lib/catalog-category'",
+   1
+  ],
+  [
    "type Tab = 'live' | 'new' | 'best' | 'brand' | 'all'",
    "type Tab = 'live' | 'new' | 'best' | 'brand' | 'all' | 'sanrio'",
    1
@@ -71,6 +76,16 @@
   [
    "tab === 'best' ? '등록된 베스트 상품이 없습니다.'",
    "tab === 'best' ? '등록된 베스트 상품이 없습니다.' : tab === 'sanrio' ? '산리오MALL 상품을 준비하고 있습니다.'",
+   1
+  ],
+  [
+   "<div className=\"relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-neutral-50\">",
+   "<div className={`relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-neutral-50 ${isSanrioMall(product) ? sanrio.card : ''}`}>",
+   1
+  ],
+  [
+   "text-white font-bold\">LIVE 특가</span>}</div>",
+   "text-white font-bold\">LIVE 특가</span>}{isSanrioMall(product) && <span className={sanrio.badge} data-sanrio-badge>산리오MALL</span>}</div>",
    1
   ]
  ]
