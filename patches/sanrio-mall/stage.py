@@ -152,7 +152,7 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-mall-") as td:
     if key in declared:public_args[key]=resolve(content) if sep else step_env.get(key,"")
  assert public_args.get("NEXT_PUBLIC_SUPABASE_URL") and public_args.get("NEXT_PUBLIC_SUPABASE_ANON_KEY"),"Original public Supabase build settings unavailable"
  assert all(key.startswith("NEXT_PUBLIC_") for key in public_args)
- image_tag="asia-northeast3-docker.pkg.dev/"+PROJECT+"/cloud-run-source-deploy/"+SERVICE+":portal-remove-"+os.environ["GITHUB_RUN_ID"]
+ image_tag="asia-northeast3-docker.pkg.dev/"+PROJECT+"/cloud-run-source-deploy/"+SERVICE+":sanrio-mall-"+os.environ["GITHUB_RUN_ID"]
  args=["build","-t",image_tag]
  for key in public_args:args+=["--build-arg",key]
  args+=["."]
@@ -163,7 +163,7 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-mall-") as td:
  assert service()["metadata"]["generation"]==before["metadata"]["generation"],"Concurrent deployment during build"
 
  stage="deploy staged candidate (no traffic)"
- stale=[x["tag"] for x in service()["status"]["traffic"] if str(x.get("tag","")).startswith("portal-remove-") and not x.get("percent")]
+ stale=[x["tag"] for x in service()["status"]["traffic"] if str(x.get("tag","")).startswith("sanrio-mall-") and not x.get("percent")]
  if stale:cloud("run","services","update-traffic",SERVICE,"--region",REGION,"--remove-tags",",".join(stale));print("Removed earlier staged tags: "+",".join(stale),flush=True)
  assert routing(service())=={EXPECTED:100}
  cloud("run","deploy",SERVICE,"--image",image_tag,"--region",REGION,"--no-traffic","--tag",TAG)
@@ -211,6 +211,14 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-mall-") as td:
  assert 'data-private-portal="true"' in home and "가입 없이 오늘 특가 바로 열기" in home,"Entrance must stay"
  assert 'data-portal-products' not in home and "PortalProducts_" not in home,"Product photo section must be gone"
  print("Entrance without product photo section verified",flush=True)
+ def catalog(base,query):
+  with urllib.request.urlopen(base+"/api/catalog?"+query,timeout=60) as response:return json.load(response)
+ live_all=catalog(DOMAINS[0],"mode=tab&tab=all");cand_all=catalog(candidate_url,"mode=tab&tab=all")
+ assert cand_all["total"]==live_all["total"] and cand_all["categories"]==live_all["categories"],"Whole catalog must stay the same"
+ sanrio=catalog(candidate_url,"mode=tab&tab=sanrio")
+ assert sanrio["total"]<=cand_all["total"] and all("산리오" in (x.get("category","")+x.get("brand","")) or "sanrio" in x.get("brand","").lower() for x in sanrio["products"]),"산리오MALL must list only 산리오 products"
+ best=catalog(candidate_url,"mode=tab&tab=best");assert best["total"]==catalog(DOMAINS[0],"mode=tab&tab=best")["total"],"Best tab must stay"
+ print("산리오MALL tab: "+str(sanrio["total"])+" products; whole catalog "+str(cand_all["total"])+" unchanged",flush=True)
  with urllib.request.urlopen(candidate_url+"/policy/terms",timeout=40) as response:assert "바이미니" in response.read().decode("utf-8")
  code,_=status(candidate_url,"/api/payapp/feedback","POST",b"userid=x&linkkey=x&linkval=x")
  assert code in (400,401,503),"PayApp callback must refuse unsigned requests (got "+str(code)+")"
@@ -219,6 +227,6 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-mall-") as td:
  with urllib.request.urlopen(candidate_url+"/icon.png",timeout=40) as response:assert response.read()==pathlib.Path("patches/site-icon/app/icon.png").read_bytes(),"Site icon must stay"
  with urllib.request.urlopen(urllib.request.Request(candidate_url+"/sitemap.xml",headers=YETI),timeout=60) as response:assert response.read().decode("utf-8").count("<image:loc>")>100,"Image sitemap must stay"
  print("Candidate health matches production; option saving, reordering and admin page require login; production untouched",flush=True)
- report={"success":True,"old_revision":EXPECTED,"new_revision":candidate_name,"candidate_url":candidate_url,"tag":TAG,"generation":candidate["metadata"]["generation"],"changed_files":sorted(MANIFEST),"runtime_preserved":True,"public_build_arguments_preserved":True,"traffic_promoted":False,"database_writes":0}
- pathlib.Path("portal-remove-stage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+ report={"success":True,"old_revision":EXPECTED,"new_revision":candidate_name,"candidate_url":candidate_url,"tag":TAG,"generation":candidate["metadata"]["generation"],"changed_files":sorted(MANIFEST),"runtime_preserved":True,"public_build_arguments_preserved":True,"traffic_promoted":False,"database_writes":0,"sanrio_products":sanrio["total"]}
+ pathlib.Path("sanrio-mall-stage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print("STAGING_RESULT "+json.dumps(report,ensure_ascii=False),flush=True)

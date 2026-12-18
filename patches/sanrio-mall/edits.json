@@ -1,1 +1,72 @@
-{}
+{
+ "lib/catalog-category.ts": [
+  [
+   "'주방가전제품':'주방가전' }",
+   "'주방가전제품':'주방가전', '산리오몰':SANRIO_MALL, '산리오mall':SANRIO_MALL, '산리오Mall':SANRIO_MALL, '산리오':SANRIO_MALL }",
+   1
+  ],
+  [
+   "@@APPEND@@",
+   "\n// 산리오MALL: a separate storefront menu. A product belongs to it when the\n// administrator puts it in the 산리오MALL category or its brand is 산리오.\nexport const SANRIO_MALL = '산리오MALL'\nexport function isSanrioMall(product: { category?: string; brand?: string }) {\n  return storefrontCategory(product.category || '') === SANRIO_MALL || /산리오|sanrio/i.test(product.brand || '')\n}\n",
+   0
+  ]
+ ],
+ "lib/catalog-filter.ts": [
+  [
+   "['all','live','new','best','brand'].includes(",
+   "['all','live','new','best','brand','sanrio'].includes(",
+   1
+  ]
+ ],
+ "lib/catalog-navigation.ts": [
+  [
+   "tab: 'live' | 'new' | 'best' | 'brand' | 'all'",
+   "tab: 'live' | 'new' | 'best' | 'brand' | 'all' | 'sanrio'",
+   1
+  ],
+  [
+   "['all', 'live', 'new', 'best', 'brand'].includes(tab)",
+   "['all', 'live', 'new', 'best', 'brand', 'sanrio'].includes(tab)",
+   1
+  ]
+ ],
+ "app/api/catalog/route.ts": [
+  [
+   "import { storefrontCategory } from '@/lib/catalog-category'",
+   "import { isSanrioMall, storefrontCategory } from '@/lib/catalog-category'",
+   1
+  ],
+  [
+   "(tab !== 'live' || p.isLive) && (tab !== 'best' || p.isBest) &&",
+   "(tab !== 'live' || p.isLive) && (tab !== 'best' || p.isBest) && (tab !== 'sanrio' || isSanrioMall(p)) &&",
+   1
+  ]
+ ],
+ "app/StorefrontPage.tsx": [
+  [
+   "type Tab = 'live' | 'new' | 'best' | 'brand' | 'all'",
+   "type Tab = 'live' | 'new' | 'best' | 'brand' | 'all' | 'sanrio'",
+   1
+  ],
+  [
+   "const TABS: { id: Tab; name: string }[] = [",
+   "const SANRIO_TAB: { id: Tab; name: string } = { id: 'sanrio', name: '산리오MALL' }\nconst TABS: { id: Tab; name: string }[] = [",
+   1
+  ],
+  [
+   "        <nav aria-label=\"상품 탭\" className=\"grid grid-cols-5 px-2 sm:px-5\">",
+   "        <div className=\"px-2 sm:px-5 pt-3\"><button type=\"button\" onClick={() => selectTab('sanrio')} aria-pressed={tab === 'sanrio'} data-sanrio-mall className={`w-full flex items-center justify-center gap-2 rounded-2xl border-2 py-3 sm:py-4 text-[17px] sm:text-2xl font-extrabold transition-colors ${tab === 'sanrio' ? 'border-pink-500 bg-pink-500 text-white' : 'border-pink-300 bg-pink-50 text-pink-600 hover:bg-pink-100'}`}>{SANRIO_TAB.name}<span className={`text-sm sm:text-base font-bold ${tab === 'sanrio' ? 'text-pink-100' : 'text-pink-400'}`}>전용관 바로가기 ›</span></button></div>\n        <nav aria-label=\"상품 탭\" className=\"grid grid-cols-5 px-2 sm:px-5\">",
+   1
+  ],
+  [
+   "{TABS.map(item => <button key={item.id} onClick={() => selectTab(item.id)}>{item.name}</button>)}",
+   "{[SANRIO_TAB,...TABS].map(item => <button key={item.id} onClick={() => selectTab(item.id)}>{item.name}</button>)}",
+   1
+  ],
+  [
+   "tab === 'best' ? '등록된 베스트 상품이 없습니다.'",
+   "tab === 'best' ? '등록된 베스트 상품이 없습니다.' : tab === 'sanrio' ? '산리오MALL 상품을 준비하고 있습니다.'",
+   1
+  ]
+ ]
+}
