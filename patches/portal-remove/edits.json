@@ -1,0 +1,24 @@
+{
+  "app/page.tsx": [
+    [
+      "import PortalProducts from './components/PortalProducts'\n",
+      "",
+      1
+    ],
+    [
+      "import { portalProducts } from '@/lib/portal-products'\n",
+      "",
+      1
+    ],
+    [
+      "    // The entrance stays first; real representative product photos and links follow below it,\n    // so visitors and search collectors (Naver) see the shop's products on the front page.\n    const products = await portalProducts()\n",
+      "",
+      1
+    ],
+    [
+      "<PrivatePortal returnTo={query.size ? '/?' + query : '/'} /><PortalProducts products={products}/></>",
+      "<PrivatePortal returnTo={query.size ? '/?' + query : '/'} /></>",
+      1
+    ]
+  ]
+}
