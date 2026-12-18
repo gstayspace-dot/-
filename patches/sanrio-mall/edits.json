@@ -44,6 +44,11 @@
  ],
  "app/StorefrontPage.tsx": [
   [
+   "import CustomerChat from './components/CustomerChat'",
+   "import CustomerChat from './components/CustomerChat'\nimport sanrio from './components/SanrioMall.module.css'",
+   1
+  ],
+  [
    "type Tab = 'live' | 'new' | 'best' | 'brand' | 'all'",
    "type Tab = 'live' | 'new' | 'best' | 'brand' | 'all' | 'sanrio'",
    1
@@ -55,7 +60,7 @@
   ],
   [
    "        <nav aria-label=\"상품 탭\" className=\"grid grid-cols-5 px-2 sm:px-5\">",
-   "        <div className=\"px-2 sm:px-5 pt-3\"><button type=\"button\" onClick={() => selectTab('sanrio')} aria-pressed={tab === 'sanrio'} data-sanrio-mall className={`w-full flex items-center justify-center gap-2 rounded-2xl border-2 py-3 sm:py-4 text-[17px] sm:text-2xl font-extrabold transition-colors ${tab === 'sanrio' ? 'border-pink-500 bg-pink-500 text-white' : 'border-pink-300 bg-pink-50 text-pink-600 hover:bg-pink-100'}`}>{SANRIO_TAB.name}<span className={`text-sm sm:text-base font-bold ${tab === 'sanrio' ? 'text-pink-100' : 'text-pink-400'}`}>전용관 바로가기 ›</span></button></div>\n        <nav aria-label=\"상품 탭\" className=\"grid grid-cols-5 px-2 sm:px-5\">",
+   "        <div className=\"px-2 sm:px-5 pt-3\"><button type=\"button\" onClick={() => selectTab('sanrio')} aria-pressed={tab === 'sanrio'} data-sanrio-mall className={`${sanrio.button} ${tab === 'sanrio' ? sanrio.active : ''} w-full flex items-center justify-center gap-2 rounded-2xl py-3 sm:py-4 text-[17px] sm:text-2xl font-extrabold`}><span aria-hidden=\"true\" className={`${sanrio.sparkle} ${sanrio.s1}`}>✦</span><span aria-hidden=\"true\" className={`${sanrio.sparkle} ${sanrio.s2}`}>✦</span><span aria-hidden=\"true\" className={`${sanrio.sparkle} ${sanrio.s3}`}>✦</span><span aria-hidden=\"true\" className={`${sanrio.sparkle} ${sanrio.s4}`}>✦</span>{SANRIO_TAB.name}<span className={`${sanrio.sub} text-sm sm:text-base font-bold`}>전용관 바로가기 ›</span></button></div>\n        <nav aria-label=\"상품 탭\" className=\"grid grid-cols-5 px-2 sm:px-5\">",
    1
   ],
   [

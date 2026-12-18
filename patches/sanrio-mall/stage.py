@@ -4,7 +4,7 @@ PROJECT="primeval-falcon-491105-i9"; REGION="asia-northeast3"; SERVICE="yeongjin
 DOMAINS=["https://yeongjinsangsa-865821327055.asia-northeast3.run.app","https://xn--oi2bm5bw2c73c.com"]
 PATCH=pathlib.Path("patches/sanrio-mall")
 EDITS=json.loads((PATCH/"edits.json").read_text(encoding="utf-8"))
-NEW_FILES=[]
+NEW_FILES=["app/components/SanrioMall.module.css"]
 REPLACE_FILES=[]
 MANIFEST={**EDITS,**{p:None for p in NEW_FILES+REPLACE_FILES}}
 TAG="sanrio-mall-"+os.environ["GITHUB_RUN_ID"][-8:]
