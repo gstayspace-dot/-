@@ -1,4 +1,4 @@
-"""Stage: 전체상품 no longer lists 산리오MALL products; they stay in the 산리오MALL menu (owner request 2026-12-18). Exact edits on a copy of the serving source. Never moves production traffic."""
+"""Stage: 전체상품 no longer lists 산리오MALL products; they stay in the 산리오MALL menu (owner request 2026-12-18), plus an admin-only 배송처 filter in product management. Exact edits on a copy of the serving source. Never moves production traffic."""
 import copy,hashlib,json,os,pathlib,re,shutil,stat,subprocess,tarfile,tempfile,urllib.error,urllib.request,zipfile
 PROJECT="primeval-falcon-491105-i9"; REGION="asia-northeast3"; SERVICE="yeongjinsangsa"
 DOMAINS=["https://yeongjinsangsa-865821327055.asia-northeast3.run.app","https://xn--oi2bm5bw2c73c.com"]
@@ -181,6 +181,8 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-exclude-") as td:
  assert code in (401,307,302),"Reordering must require administrator login (got "+str(code)+")"
  code,_=status(candidate_url,"/api/products?includeHidden=true&listOnly=true&paged=true&group=general&q=%EC%89%AC%EC%A0%A4")
  assert code==401,"Admin product search must require administrator login (got "+str(code)+")"
+ code,_=status(candidate_url,"/api/products?includeHidden=true&listOnly=true&paged=true&group=general&supplier=default")
+ assert code==401,"Admin 배송처 filter must require administrator login (got "+str(code)+")"
  code,_=status(candidate_url,"/api/admin/orders")
  assert code==401,"Admin order list must require administrator login (got "+str(code)+")"
  code,_=status(candidate_url,"/api/admin/orders/export?from=2026-12-01&to=2026-12-08&supplier=all")

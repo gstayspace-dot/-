@@ -5,5 +5,89 @@
    "(tab !== 'sanrio' || isSanrioMall(p)) && (filters.mode !== 'tab' || tab !== 'all' || !isSanrioMall(p)) &&",
    1
   ]
+ ],
+ "app/api/products/legacy.ts": [
+  [
+   "  const adminCategory = includeHidden && !includeDetails ? (searchParams.get('category') ?? '').trim().slice(0, 100) : ''",
+   "  const adminCategory = includeHidden && !includeDetails ? (searchParams.get('category') ?? '').trim().slice(0, 100) : ''\n  // 배송처 filter: a supplier id, or 'default' for products without a 배송처.\n  const adminSupplier = includeHidden && !includeDetails ? (searchParams.get('supplier') ?? '').trim().slice(0, 100) : ''",
+   1
+  ],
+  [
+   "  if (adminSearch || adminBrand || adminCategory) {",
+   "  if (adminSearch || adminBrand || adminCategory || adminSupplier) {",
+   1
+  ],
+  [
+   "        if (adminCategory && product.category !== adminCategory) continue",
+   "        if (adminCategory && product.category !== adminCategory) continue\n        if (adminSupplier && (adminSupplier === 'default' ? !!product.supplierId : product.supplierId !== adminSupplier)) continue",
+   1
+  ]
+ ],
+ "app/admin/products/LegacyProductsPage.tsx": [
+  [
+   "  const [categoryFilter, setCategoryFilter] = useState('')",
+   "  const [categoryFilter, setCategoryFilter] = useState('')\n  const [supplierFilter, setSupplierFilter] = useState('')\n  const [supplierOptions, setSupplierOptions] = useState<{ id: string; name: string }[]>([])\n  useEffect(() => {\n    fetch('/api/admin/suppliers', { cache: 'no-store' }).then(async response => { const data = await response.json(); if (response.ok && Array.isArray(data?.suppliers)) setSupplierOptions(data.suppliers) }).catch(() => {})\n  }, [])",
+   1
+  ],
+  [
+   "      category: categoryFilter,\n",
+   "      category: categoryFilter,\n      supplier: supplierFilter,\n",
+   1
+  ],
+  [
+   "[productGroup, searchQuery, brandFilter, categoryFilter]",
+   "[productGroup, searchQuery, brandFilter, categoryFilter, supplierFilter]",
+   1
+  ],
+  [
+   "(!categoryFilter || product.category === categoryFilter)",
+   "(!categoryFilter || product.category === categoryFilter) &&\n    (!supplierFilter || (supplierFilter === 'default' ? !product.supplierId : product.supplierId === supplierFilter))",
+   1
+  ],
+  [
+   "brandFilter === '' && categoryFilter === ''",
+   "brandFilter === '' && categoryFilter === '' && supplierFilter === ''",
+   1
+  ],
+  [
+   "!brandFilter && !categoryFilter",
+   "!brandFilter && !categoryFilter && !supplierFilter",
+   1
+  ],
+  [
+   "brandFilter || categoryFilter",
+   "brandFilter || categoryFilter || supplierFilter",
+   3
+  ],
+  [
+   "    setBrandFilter('')\n    setCategoryFilter('')\n",
+   "    setBrandFilter('')\n    setCategoryFilter('')\n    setSupplierFilter('')\n",
+   1
+  ],
+  [
+   "        setBrandFilter(''); setCategoryFilter('')",
+   "        setBrandFilter(''); setCategoryFilter(''); setSupplierFilter('')",
+   1
+  ],
+  [
+   "브랜드/카테고리 필터를 해제한 뒤",
+   "브랜드/카테고리/배송처 필터를 해제한 뒤",
+   1
+  ],
+  [
+   "검색어나 브랜드·카테고리를 확인",
+   "검색어나 브랜드·카테고리·배송처를 확인",
+   1
+  ],
+  [
+   "'브랜드/카테고리 필터 해제 후 이동 가능'",
+   "'브랜드/카테고리/배송처 필터 해제 후 이동 가능'",
+   1
+  ],
+  [
+   "              {categories.map(category => <option key={category} value={category}>{category}</option>)}\n            </select>\n          </div>",
+   "              {categories.map(category => <option key={category} value={category}>{category}</option>)}\n            </select>\n            <label htmlFor=\"admin-supplier-filter\" className=\"sr-only\">배송처</label>\n            <select\n              id=\"admin-supplier-filter\"\n              value={supplierFilter}\n              onChange={(e) => setSupplierFilter(e.target.value)}\n              className=\"col-span-2 border border-gray-200 rounded-xl px-3 py-2 text-sm\"\n            >\n              <option value=\"\">전체 배송처</option>\n              <option value=\"default\">기본배송 (배송처 미지정)</option>\n              {supplierOptions.map(supplier => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}\n            </select>\n          </div>",
+   1
+  ]
  ]
 }
