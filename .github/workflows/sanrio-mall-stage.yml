@@ -1,5 +1,5 @@
 name: Stage 산리오MALL menu (no production traffic)
-# rev 3
+# rev 4
 on:
   push:
     branches: [fix/product-cart-confirm]
@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          python3 patches/sanrio-mall/stage.py 2>&1 | tee stage.log
+          INSPECT=app/api/shop-design/enter/route.ts,app/page.tsx,middleware.ts,lib/private-shop.ts python3 patches/sanrio-mall/stage.py 2>&1 | tee stage.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1500 stage.log | paste -sd ' ' -)"; fi
           exit "$status"
