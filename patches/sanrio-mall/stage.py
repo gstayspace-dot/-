@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-mall-") as td:
  assert hashes.get("app/icon.png")==hashlib.sha256(pathlib.Path("patches/site-icon/app/icon.png").read_bytes()).hexdigest(),"Serving source lost the site-icon release"
  assert b"<image:loc>" in (source/"app/sitemap.xml/route.ts").read_bytes() or b"image:image" in (source/"app/sitemap.xml/route.ts").read_bytes(),"Serving source lost the image-seo release"
  if os.environ.get("INSPECT"):
-  hits=sorted(p.relative_to(source).as_posix() for p in source.rglob("*.ts*") if "node_modules" not in p.parts and re.search(rb"storefrontCategory|CatalogDrawer|catalogViewUrl|DEFAULT_CATALOG_VIEW",p.read_bytes()))
+  hits=sorted(p.relative_to(source).as_posix() for p in source.rglob("*.ts*") if "node_modules" not in p.parts and re.search(rb"'best'",p.read_bytes()))
   print("::notice title=candidates::"+", ".join(hits),flush=True)
   import base64,zlib,io
   buf=io.BytesIO()
