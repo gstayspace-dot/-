@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-sub-") as td:
  assert hashes.get("lib/quick-options.ts")==hashlib.sha256(pathlib.Path("patches/option-name/lib/quick-options.ts").read_bytes()).hexdigest(),"Serving source is not the option-name release"
  assert hashes.get("lib/sms.ts")==hashlib.sha256(pathlib.Path("patches/lookup-sms/lib/sms.ts").read_bytes()).hexdigest(),"Serving source lost the lookup-sms release"
  assert hashes.get("lib/bundle-rules.ts")==hashlib.sha256(pathlib.Path("patches/supplier-group/lib/bundle-rules.ts").read_bytes()).hexdigest(),"Serving source is not the supplier-group release"
- assert hashes.get("app/admin/products/LegacyProductsPage.tsx")==hashlib.sha256(pathlib.Path("patches/admin-filter/app/admin/products/LegacyProductsPage.tsx").read_bytes()).hexdigest(),"Serving source is not the admin-filter release"
+ assert b"supplierFilter" in (source/"app/admin/products/LegacyProductsPage.tsx").read_bytes() and b"brandFilter" in (source/"app/admin/products/LegacyProductsPage.tsx").read_bytes(),"Serving source is not the admin 배송처 filter release"
  assert hashes.get("public/images/one-top-ecogen-detail.jpg")==hashlib.sha256(pathlib.Path("patches/ecogen-detail/public/images/one-top-ecogen-detail.jpg").read_bytes()).hexdigest(),"Serving source lost the ecogen-detail release"
  assert b"PortalProducts" not in (source/"app/page.tsx").read_bytes() and b"PrivatePortal" in (source/"app/page.tsx").read_bytes(),"Serving source is not the portal-remove release"
  assert b"adminSupplier" in (source/"app/api/products/legacy.ts").read_bytes() and b"tab !== 'all' || !isSanrioMall(p)" in (source/"app/api/catalog/route.ts").read_bytes(),"Serving source is not the sanrio-exclude release"
@@ -218,7 +218,11 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-sub-") as td:
   with urllib.request.urlopen(base+"/api/catalog?"+query,timeout=60) as response:return json.load(response)
  live_all=catalog(DOMAINS[0],"mode=tab&tab=all");cand_all=catalog(candidate_url,"mode=tab&tab=all")
  sanrio=catalog(candidate_url,"mode=tab&tab=sanrio")
- assert cand_all["total"]==live_all["total"] and cand_all["categories"]==live_all["categories"],"전체상품 must stay the same"
+ assert cand_all["total"]==live_all["total"] and cand_all["categories"]==[c for c in live_all["categories"] if c!="산리오MALL"],"전체상품 must stay the same; main categories lose only 산리오MALL"
+ assert not any("산리오" in b for b in cand_all["brands"]),"Main brand list must not show 산리오"
+ for tab in ["new","best","live"]:
+  part=catalog(candidate_url,"mode=tab&tab="+tab)
+  assert not any("산리오" in (x.get("category","")+x.get("brand","")) for x in part["products"]),tab+" must not list 산리오MALL products"
  counts=sanrio["sanrioCounts"];assert counts["all"]==sanrio["total"]==sum(counts[k] for k in ["lunch","cup","kitchen","living"]),"Detail filter counts must add up: "+json.dumps(counts)
  for key in ["lunch","cup","kitchen","living"]:
   part=catalog(candidate_url,"mode=tab&tab=sanrio&sub="+key);assert part["total"]==counts[key],"Detail filter "+key+" count mismatch"

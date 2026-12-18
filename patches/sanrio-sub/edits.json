@@ -63,12 +63,22 @@
   ],
   [
    "(filters.mode !== 'tab' || tab !== 'all' || !isSanrioMall(p)) &&",
-   "(filters.mode !== 'tab' || tab !== 'all' || !isSanrioMall(p)) && (!sanrioScope || !filters.sub || sanrioSubgroup(p.name) === filters.sub) &&",
+   "(sanrioScope || filters.mode === 'search' || !isSanrioMall(p)) && (!sanrioScope || !filters.sub || sanrioSubgroup(p.name) === filters.sub) &&",
    1
   ],
   [
    "brands, categories, categoryCounts, mode: filters.mode }",
    "brands, categories, categoryCounts, sanrioCounts, mode: filters.mode }",
+   1
+  ],
+  [
+   "  for (const product of visible) {\n    const category = storefrontCategory(product.category)",
+   "  for (const product of visible) {\n    // 산리오MALL products live only in their own 전용관, not in the main categories.\n    if (isSanrioMall(product)) continue\n    const category = storefrontCategory(product.category)",
+   1
+  ],
+  [
+   "Array.from(new Set(visible.map(p => p.brand).filter(Boolean)))",
+   "Array.from(new Set(visible.filter(p => !isSanrioMall(p)).map(p => p.brand).filter(Boolean)))",
    1
   ]
  ],
@@ -110,14 +120,24 @@
   ],
   [
    "        {(category || query || brand) && <div className=\"mt-4 flex items-center gap-3 text-sm text-neutral-500\">",
-   "        {!query && (tab === 'sanrio' || category === '산리오MALL') && <nav aria-label=\"산리오MALL 세부 분류\" className={sanrio.chips} data-sanrio-filters>{[{ id: '', name: '전체' }, ...SANRIO_SUBGROUPS].map(group => <button key={group.id || 'all'} type=\"button\" onClick={() => selectSanrioSub(group.id)} aria-pressed={sub === group.id} className={`${sanrio.chip} ${sub === group.id ? sanrio.chipActive : ''}`}>{group.name}<span className={sanrio.chipCount}>{sanrioCounts[group.id || 'all'] ?? 0}</span></button>)}</nav>}\n        {(category || query || brand) && <div className=\"mt-4 flex items-center gap-3 text-sm text-neutral-500\">",
+   "        {!query && (tab === 'sanrio' || category === '산리오MALL') && <section aria-label=\"산리오MALL 전용관\" className={sanrio.mall}><h2 className={sanrio.mallTitle}>산리오MALL <span>전용관</span></h2><nav aria-label=\"산리오MALL 세부 분류\" className={sanrio.chips} data-sanrio-filters>{[{ id: '', name: '전체' }, ...SANRIO_SUBGROUPS].map(group => <button key={group.id || 'all'} type=\"button\" onClick={() => selectSanrioSub(group.id)} aria-pressed={sub === group.id} className={`${sanrio.chip} ${sub === group.id ? sanrio.chipActive : ''}`}>{group.name}<span className={sanrio.chipCount}>{sanrioCounts[group.id || 'all'] ?? 0}</span></button>)}</nav></section>}\n        {(category || query || brand) && <div className=\"mt-4 flex items-center gap-3 text-sm text-neutral-500\">",
+   1
+  ],
+  [
+   "...categories.filter(value => !CATEGORIES.includes(value))]",
+   "...categories.filter(value => !CATEGORIES.includes(value))].filter(value => value !== '산리오MALL')",
+   1
+  ],
+  [
+   "<div aria-label=\"제품군\" className=\"grid grid-cols-4 gap-2 sm:gap-3 mt-10 sm:mt-16\">",
+   "<div aria-label=\"제품군\" className={`grid grid-cols-4 gap-2 sm:gap-3 mt-10 sm:mt-16 ${tab === 'sanrio' ? 'hidden' : ''}`}>",
    1
   ]
  ],
  "app/components/SanrioMall.module.css": [
   [
    "@@APPEND@@",
-   "\n/* 산리오MALL detail filter chips: wrap naturally on phones and PCs. */\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }\n.chip {\n  display: inline-flex; align-items: center; gap: 6px; min-height: 40px;\n  padding: 8px 14px; border-radius: 999px; border: 1px solid #f9a8d4;\n  background: #fff5fa; color: #be185d; font-size: 14px; font-weight: 700;\n  white-space: nowrap; transition: background-color .15s, color .15s, box-shadow .15s;\n}\n.chip:hover { background: #fce7f3; }\n.chipCount { font-size: 12px; font-weight: 800; color: #ec4899; }\n.chipActive {\n  color: #fff; border-color: rgba(255, 255, 255, 0.6);\n  background: linear-gradient(115deg, #f472b6, #fbcfe8 30%, #ec4899 55%, #f9a8d4 80%, #db2777);\n  background-size: 220% 100%; text-shadow: 0 1px 1px rgba(131, 24, 67, 0.5);\n  box-shadow: 0 2px 8px rgba(236, 72, 153, 0.35); animation: sheen 6s ease-in-out infinite;\n}\n.chipActive .chipCount { color: #fff; }\n@media (min-width: 640px) { .chips { gap: 10px; } .chip { font-size: 16px; padding: 10px 18px; } .chipCount { font-size: 14px; } }\n@media (prefers-reduced-motion: reduce) { .chipActive { animation: none; } }\n",
+   "\n/* 산리오MALL detail filter chips: wrap naturally on phones and PCs. */\n.mall { margin-top: 24px; }\n.mallTitle { font-size: 20px; font-weight: 900; color: #be185d; letter-spacing: -0.01em; }\n.mallTitle span { font-size: 14px; font-weight: 700; color: #f472b6; margin-left: 4px; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }\n.chip {\n  display: inline-flex; align-items: center; gap: 6px; min-height: 40px;\n  padding: 8px 14px; border-radius: 999px; border: 1px solid #f9a8d4;\n  background: #fff5fa; color: #be185d; font-size: 14px; font-weight: 700;\n  white-space: nowrap; transition: background-color .15s, color .15s, box-shadow .15s;\n}\n.chip:hover { background: #fce7f3; }\n.chipCount { font-size: 12px; font-weight: 800; color: #ec4899; }\n.chipActive {\n  color: #fff; border-color: rgba(255, 255, 255, 0.6);\n  background: linear-gradient(115deg, #f472b6, #fbcfe8 30%, #ec4899 55%, #f9a8d4 80%, #db2777);\n  background-size: 220% 100%; text-shadow: 0 1px 1px rgba(131, 24, 67, 0.5);\n  box-shadow: 0 2px 8px rgba(236, 72, 153, 0.35); animation: sheen 6s ease-in-out infinite;\n}\n.chipActive .chipCount { color: #fff; }\n@media (min-width: 640px) { .mallTitle { font-size: 26px; } .mallTitle span { font-size: 17px; } .chips { gap: 10px; } .chip { font-size: 16px; padding: 10px 18px; } .chipCount { font-size: 14px; } }\n@media (prefers-reduced-motion: reduce) { .chipActive { animation: none; } }\n",
    0
   ]
  ]
