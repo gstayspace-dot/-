@@ -1,0 +1,9 @@
+{
+ "app/api/catalog/route.ts": [
+  [
+   "(tab !== 'sanrio' || isSanrioMall(p)) &&",
+   "(tab !== 'sanrio' || isSanrioMall(p)) && (filters.mode !== 'tab' || tab !== 'all' || !isSanrioMall(p)) &&",
+   1
+  ]
+ ]
+}
