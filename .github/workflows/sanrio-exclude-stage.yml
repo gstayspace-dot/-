@@ -1,5 +1,5 @@
 name: Stage 전체상품 without 산리오MALL products (no production traffic)
-# rev 2
+# rev 3
 on:
   push:
     branches: [fix/product-cart-confirm]

@@ -87,6 +87,6 @@ tables.products.push({ id: db.PRODUCT_META_REGISTRY_PRODUCT_ID, name: db.PRODUCT
   assert.equal(plain.total, 1203); assert.equal(plain.products[0].name, '상품 1'); assert.equal(plain.products.length, 30)
   const ui = fs.readFileSync(path.join(source, 'app/admin/products/LegacyProductsPage.tsx'), 'utf8')
   assert.ok(ui.includes('brand: brandFilter,') && ui.includes('category: categoryFilter,'), 'filters are sent to the server')
-  assert.ok(ui.includes('}, [productGroup, searchQuery, brandFilter, categoryFilter])'), 'changing a filter reloads from page 1')
+  assert.ok(/\}, \[productGroup, searchQuery, brandFilter, categoryFilter(, supplierFilter)?\]\)/.test(ui), 'changing a filter reloads from page 1')
   console.log('admin-filter: brand/category filters cover the whole list from page 1')
 })().catch(error => { console.error(error); process.exit(1) })
