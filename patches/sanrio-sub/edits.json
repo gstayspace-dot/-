@@ -1,0 +1,124 @@
+{
+ "lib/catalog-category.ts": [
+  [
+   "@@APPEND@@",
+   "\n// 산리오MALL detail filters, decided by product name in this order; anything\n// that matches no earlier group belongs to 욕실·생활용품.\nexport type SanrioSubgroup = 'lunch' | 'cup' | 'kitchen' | 'living'\nexport const SANRIO_SUBGROUPS: { id: SanrioSubgroup; name: string; words: string[] }[] = [\n  { id: 'lunch', name: '도시락·식판', words: ['도시락', '런치', '보온', '식판'] },\n  { id: 'cup', name: '컵·텀블러·보틀', words: ['텀블러', '물통', '보틀', '물병', '머그', '컵', '핸들컵'] },\n  { id: 'kitchen', name: '그릇·수저·주방', words: ['접시', '볼', '그릇', '공기', '플레이트', '트레이', '쟁반', '도자기', '식기', '수저', '젓가락', '스푼', '포크', '커트러리', '뒤집개', '국자', '조리', '장갑', '주방'] },\n  { id: 'living', name: '욕실·생활용품', words: [] },\n]\nexport function isSanrioSubgroup(value: string): value is SanrioSubgroup {\n  return SANRIO_SUBGROUPS.some(group => group.id === value)\n}\nexport function sanrioSubgroup(name: string): SanrioSubgroup {\n  const text = (name || '').replace(/\\s+/g, '')\n  return SANRIO_SUBGROUPS.find(group => group.words.some(word => text.includes(word)))?.id ?? 'living'\n}\n",
+   0
+  ]
+ ],
+ "lib/catalog-filter.ts": [
+  [
+   "import { storefrontCategory } from './catalog-category'",
+   "import { isSanrioSubgroup, storefrontCategory } from './catalog-category'",
+   1
+  ],
+  [
+   "    tab: mode === 'tab' ? tab : 'all',\n",
+   "    tab: mode === 'tab' ? tab : 'all',\n    sub: isSanrioSubgroup((params.get('sub') || '').trim()) ? (params.get('sub') || '').trim() : '',\n",
+   1
+  ]
+ ],
+ "lib/catalog-navigation.ts": [
+  [
+   "  sort: string\n}",
+   "  sort: string\n  sub: string\n}",
+   1
+  ],
+  [
+   "query: '', sort: 'recommended' }",
+   "query: '', sort: 'recommended', sub: '' }",
+   1
+  ],
+  [
+   "  if (view.query) { view.tab = 'all'; view.category = ''; view.brand = '' }",
+   "  const sub = params.get('sub') || ''\n  view.sub = ['lunch', 'cup', 'kitchen', 'living'].includes(sub) ? sub : ''\n  if (view.query) { view.tab = 'all'; view.category = ''; view.brand = '' }",
+   1
+  ],
+  [
+   "  if (view.tab === 'new') view.sort = 'new'\n",
+   "  if (view.tab === 'new') view.sort = 'new'\n  if (view.query || (view.tab !== 'sanrio' && view.category !== '산리오MALL')) view.sub = ''\n",
+   1
+  ],
+  [
+   "for (const key of ['tab', 'brand', 'category', 'q', 'sort']) params.delete(key)",
+   "for (const key of ['tab', 'brand', 'category', 'q', 'sort', 'sub']) params.delete(key)",
+   1
+  ],
+  [
+   "  if (view.sort !== 'recommended') params.set('sort', view.sort)\n",
+   "  if (view.sort !== 'recommended') params.set('sort', view.sort)\n  if (view.sub) params.set('sub', view.sub)\n",
+   1
+  ]
+ ],
+ "app/api/catalog/route.ts": [
+  [
+   "import { isSanrioMall, storefrontCategory } from '@/lib/catalog-category'",
+   "import { isSanrioMall, sanrioSubgroup, SANRIO_MALL, storefrontCategory } from '@/lib/catalog-category'",
+   1
+  ],
+  [
+   "  const words = filters.q.split(/\\s+/)",
+   "  // 산리오MALL detail filter counts (over every visible 산리오MALL product).\n  const sanrioCounts: Record<string, number> = { all: 0, lunch: 0, cup: 0, kitchen: 0, living: 0 }\n  for (const product of visible) if (isSanrioMall(product)) { sanrioCounts.all += 1; sanrioCounts[sanrioSubgroup(product.name)] += 1 }\n  const sanrioScope = filters.mode === 'tab' ? filters.tab === 'sanrio' : filters.mode === 'category' && filters.category === SANRIO_MALL\n  const words = filters.q.split(/\\s+/)",
+   1
+  ],
+  [
+   "(filters.mode !== 'tab' || tab !== 'all' || !isSanrioMall(p)) &&",
+   "(filters.mode !== 'tab' || tab !== 'all' || !isSanrioMall(p)) && (!sanrioScope || !filters.sub || sanrioSubgroup(p.name) === filters.sub) &&",
+   1
+  ],
+  [
+   "brands, categories, categoryCounts, mode: filters.mode }",
+   "brands, categories, categoryCounts, sanrioCounts, mode: filters.mode }",
+   1
+  ]
+ ],
+ "app/StorefrontPage.tsx": [
+  [
+   "import { isSanrioMall } from '@/lib/catalog-category'",
+   "import { isSanrioMall, SANRIO_SUBGROUPS } from '@/lib/catalog-category'",
+   1
+  ],
+  [
+   "  const { tab, brand, category, query, sort } = view",
+   "  const { tab, brand, category, query, sort, sub } = view",
+   1
+  ],
+  [
+   "  const [categoryCounts, setCategoryCounts] = useState<Record<string,number>>({})",
+   "  const [categoryCounts, setCategoryCounts] = useState<Record<string,number>>({})\n  const [sanrioCounts, setSanrioCounts] = useState<Record<string,number>>({})",
+   1
+  ],
+  [
+   "category, q: query, sort, offset: String(offset) })",
+   "category, q: query, sort, sub, offset: String(offset) })",
+   1
+  ],
+  [
+   "setCategoryCounts(data.categoryCounts || {});",
+   "setCategoryCounts(data.categoryCounts || {}); setSanrioCounts(data.sanrioCounts || {});",
+   1
+  ],
+  [
+   "  }, [ready,tab,brand,category,query,sort,retry])",
+   "  }, [ready,tab,brand,category,query,sort,sub,retry])",
+   1
+  ],
+  [
+   "  function selectCategory(value: string) {",
+   "  function selectSanrioSub(value: string) {\n    navigate({ ...view, sub: sub === value ? '' : value })\n  }\n  function selectCategory(value: string) {",
+   1
+  ],
+  [
+   "        {(category || query || brand) && <div className=\"mt-4 flex items-center gap-3 text-sm text-neutral-500\">",
+   "        {!query && (tab === 'sanrio' || category === '산리오MALL') && <nav aria-label=\"산리오MALL 세부 분류\" className={sanrio.chips} data-sanrio-filters>{[{ id: '', name: '전체' }, ...SANRIO_SUBGROUPS].map(group => <button key={group.id || 'all'} type=\"button\" onClick={() => selectSanrioSub(group.id)} aria-pressed={sub === group.id} className={`${sanrio.chip} ${sub === group.id ? sanrio.chipActive : ''}`}>{group.name}<span className={sanrio.chipCount}>{sanrioCounts[group.id || 'all'] ?? 0}</span></button>)}</nav>}\n        {(category || query || brand) && <div className=\"mt-4 flex items-center gap-3 text-sm text-neutral-500\">",
+   1
+  ]
+ ],
+ "app/components/SanrioMall.module.css": [
+  [
+   "@@APPEND@@",
+   "\n/* 산리오MALL detail filter chips: wrap naturally on phones and PCs. */\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }\n.chip {\n  display: inline-flex; align-items: center; gap: 6px; min-height: 40px;\n  padding: 8px 14px; border-radius: 999px; border: 1px solid #f9a8d4;\n  background: #fff5fa; color: #be185d; font-size: 14px; font-weight: 700;\n  white-space: nowrap; transition: background-color .15s, color .15s, box-shadow .15s;\n}\n.chip:hover { background: #fce7f3; }\n.chipCount { font-size: 12px; font-weight: 800; color: #ec4899; }\n.chipActive {\n  color: #fff; border-color: rgba(255, 255, 255, 0.6);\n  background: linear-gradient(115deg, #f472b6, #fbcfe8 30%, #ec4899 55%, #f9a8d4 80%, #db2777);\n  background-size: 220% 100%; text-shadow: 0 1px 1px rgba(131, 24, 67, 0.5);\n  box-shadow: 0 2px 8px rgba(236, 72, 153, 0.35); animation: sheen 6s ease-in-out infinite;\n}\n.chipActive .chipCount { color: #fff; }\n@media (min-width: 640px) { .chips { gap: 10px; } .chip { font-size: 16px; padding: 10px 18px; } .chipCount { font-size: 14px; } }\n@media (prefers-reduced-motion: reduce) { .chipActive { animation: none; } }\n",
+   0
+  ]
+ ]
+}
