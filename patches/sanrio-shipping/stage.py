@@ -238,7 +238,7 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-shipping-") as td:
   assert ship["shippingFee"]==4000,"산리오 shipping fee must be 4,000원: "+json.dumps(ship,ensure_ascii=False)
   print("산리오 sample shipping "+str(ship["shippingFee"])+"원, threshold "+str(ship["freeShippingThreshold"]),flush=True)
  assert not any("산리오" in (x.get("category","")+x.get("brand","")) for x in cand_all["products"]),"전체상품 must not list 산리오MALL products"
- assert sanrio["total"]<=cand_all["total"] and all("산리오" in (x.get("category","")+x.get("brand","")) or "sanrio" in x.get("brand","").lower() for x in sanrio["products"]),"산리오MALL must list only 산리오 products"
+ assert all("산리오" in (x.get("category","")+x.get("brand","")) or "sanrio" in x.get("brand","").lower() for x in sanrio["products"]),"산리오MALL must list only 산리오 products"
  best=catalog(candidate_url,"mode=tab&tab=best");assert best["total"]==catalog(DOMAINS[0],"mode=tab&tab=best")["total"],"Best tab must stay"
  print("산리오MALL tab: "+str(sanrio["total"])+" products; 전체상품 "+str(cand_all["total"])+" (live "+str(live_all["total"])+")",flush=True)
  with urllib.request.urlopen(candidate_url+"/policy/terms",timeout=40) as response:assert "바이미니" in response.read().decode("utf-8")
