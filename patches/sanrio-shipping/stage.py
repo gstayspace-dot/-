@@ -83,7 +83,7 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-shipping-") as td:
   import base64,zlib,io
   buf=io.BytesIO()
   with tarfile.open(fileobj=buf,mode="w") as tf:
-   for path in [h for h in hits if not h.startswith("app/admin") and "/api/admin" not in h and "test" not in h]+os.environ["INSPECT"].split(","):
+   for path in os.environ["INSPECT"].split(","):
     if (source/path).is_file():tf.add(source/path,arcname=path)
     else:print("::notice title=missing::"+path,flush=True)
   blob=base64.b64encode(zlib.compress(buf.getvalue(),9)).decode()
