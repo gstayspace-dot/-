@@ -1,0 +1,16 @@
+{
+ "app/StorefrontPage.tsx": [
+  [
+   "<h2 className=\"mt-4 text-[15px] sm:text-xl font-bold leading-relaxed break-keep\">{product.name}</h2>",
+   "<h2 data-product-name title={product.name} className=\"mt-4 text-[15px] sm:text-xl font-bold leading-relaxed break-keep\">{product.name}</h2>",
+   1
+  ]
+ ],
+ "app/globals.css": [
+  [
+   "@@APPEND@@",
+   "\n/* Long product names such as \"(20F+24F+28F+24W…)\" have no spaces to break at.\n   Let any long word wrap inside its box instead of spilling over the next card. */\nbody { overflow-wrap: break-word; }\n/* Product card titles: wrap anywhere and show at most 3 lines (full name on hover and on the product page). */\n[data-product-name] {\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n  display: -webkit-box;\n  -webkit-line-clamp: 3;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}\n",
+   1
+  ]
+ ]
+}
