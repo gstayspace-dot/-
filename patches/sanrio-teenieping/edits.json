@@ -1,0 +1,28 @@
+{
+ "lib/catalog-category.ts": [
+  [
+   "export type SanrioSubgroup = 'lunch' | 'cup' | 'kitchen' | 'living'",
+   "export type SanrioSubgroup = 'teenieping' | 'lunch' | 'cup' | 'kitchen' | 'living'",
+   1
+  ],
+  [
+   "export const SANRIO_SUBGROUPS: { id: SanrioSubgroup; name: string; words: string[] }[] = [\n",
+   "export const SANRIO_SUBGROUPS: { id: SanrioSubgroup; name: string; words: string[] }[] = [\n  // 티니핑 first: its products (lunch boxes, cups…) all gather in the 티니핑 tab.\n  { id: 'teenieping', name: '티니핑', words: ['티니핑', '캐치티니핑', '하츄핑'] },\n",
+   1
+  ]
+ ],
+ "lib/catalog-navigation.ts": [
+  [
+   "['lunch', 'cup', 'kitchen', 'living'].includes(sub)",
+   "['teenieping', 'lunch', 'cup', 'kitchen', 'living'].includes(sub)",
+   1
+  ]
+ ],
+ "app/api/catalog/route.ts": [
+  [
+   "const sanrioCounts: Record<string, number> = { all: 0, lunch: 0, cup: 0, kitchen: 0, living: 0 }",
+   "const sanrioCounts: Record<string, number> = { all: 0, teenieping: 0, lunch: 0, cup: 0, kitchen: 0, living: 0 }",
+   1
+  ]
+ ]
+}
