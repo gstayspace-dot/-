@@ -134,5 +134,17 @@
    "isSanrioMall(product) ? '🚚 최저가 상품 · 배송비 4,000원은 배송처별 주문당 1회' : '🚚 같은 배송처 5만원 이상 구매시 무료배송',",
    1
   ]
+ ],
+ "app/components/CatalogDrawer.tsx": [
+  [
+   "import styles from './CatalogDrawer.module.css'",
+   "import styles from './CatalogDrawer.module.css'\nimport sanrio from './SanrioMall.module.css'",
+   1
+  ],
+  [
+   "<a href=\"/my-orders\" className=\"rounded-lg bg-gray-50 py-3 text-gray-700\">주문 조회</a>\n          </nav>",
+   "<a href=\"/my-orders\" className=\"rounded-lg bg-gray-50 py-3 text-gray-700\">주문 조회</a>\n          </nav>\n          <a href=\"/?tab=sanrio\" data-sanrio-drawer className={`${sanrio.button} mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-base font-extrabold`}><span aria-hidden=\"true\" className={`${sanrio.sparkle} ${sanrio.s1}`}>✦</span><span aria-hidden=\"true\" className={`${sanrio.sparkle} ${sanrio.s3}`}>✦</span>산리오MALL<span className={`${sanrio.sub} text-sm font-bold`}>전용관 바로가기 ›</span></a>",
+   1
+  ]
  ]
 }

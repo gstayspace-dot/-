@@ -1,5 +1,5 @@
 name: Stage 산리오MALL shipping guidance (no production traffic)
-# rev 7
+# rev 8
 on:
   push:
     branches: [fix/product-cart-confirm]
