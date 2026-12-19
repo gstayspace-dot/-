@@ -230,6 +230,13 @@ with tempfile.TemporaryDirectory(prefix="living-sanrio-shipping-") as td:
  assert catalog(candidate_url,"mode=tab&tab=all&sub=cup")["total"]==cand_all["total"],"Detail filter must only apply inside 산리오MALL"
  assert catalog(candidate_url,"mode=search&q=%ED%97%AC%EB%A1%9C%ED%82%A4%ED%8B%B0&sub=cup")["total"]==catalog(DOMAINS[0],"mode=search&q=%ED%97%AC%EB%A1%9C%ED%82%A4%ED%8B%B0")["total"],"Search must ignore the detail filter"
  print("Detail filter counts "+json.dumps(counts),flush=True)
+ code,_=status(candidate_url,"/api/admin/suppliers","PATCH",b'{"id":"00000000-0000-0000-0000-000000000000","name":"x","shippingFee":4000,"noFreeShipping":true}')
+ assert code==401,"Supplier settings must require administrator login (got "+str(code)+")"
+ sample=sanrio["products"][0]["id"] if sanrio["products"] else None
+ if sample:
+  with urllib.request.urlopen(candidate_url+"/api/products/"+sample+"/shipping",timeout=40) as response:ship=json.load(response)
+  assert ship["shippingFee"]==4000,"산리오 shipping fee must be 4,000원: "+json.dumps(ship,ensure_ascii=False)
+  print("산리오 sample shipping "+str(ship["shippingFee"])+"원, threshold "+str(ship["freeShippingThreshold"]),flush=True)
  assert not any("산리오" in (x.get("category","")+x.get("brand","")) for x in cand_all["products"]),"전체상품 must not list 산리오MALL products"
  assert sanrio["total"]<=cand_all["total"] and all("산리오" in (x.get("category","")+x.get("brand","")) or "sanrio" in x.get("brand","").lower() for x in sanrio["products"]),"산리오MALL must list only 산리오 products"
  best=catalog(candidate_url,"mode=tab&tab=best");assert best["total"]==catalog(DOMAINS[0],"mode=tab&tab=best")["total"],"Best tab must stay"

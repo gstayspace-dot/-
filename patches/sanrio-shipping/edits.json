@@ -1,1 +1,126 @@
-{}
+{
+ "lib/shipping-quote.ts": [
+  [
+   "export const DEFAULT_SHIPPING_NAME = '기본배송'",
+   "export const DEFAULT_SHIPPING_NAME = '기본배송'\n/** A supplier saved with \"무료배송 없음\" (lowest-price goods): its fee applies once per order however much is bought. */\nexport const NO_FREE_SHIPPING_THRESHOLD = 1_000_000_000\nexport function hasFreeShipping(threshold: number) { return threshold < NO_FREE_SHIPPING_THRESHOLD }",
+   1
+  ],
+  [
+   "      remainingForFreeShipping: Math.max(0, supplier.free_shipping_threshold - group.subtotal),",
+   "      remainingForFreeShipping: hasFreeShipping(supplier.free_shipping_threshold) ? Math.max(0, supplier.free_shipping_threshold - group.subtotal) : 0,",
+   1
+  ]
+ ],
+ "app/api/admin/suppliers/route.ts": [
+  [
+   "import { loadShippingSuppliers } from '@/lib/shipping-server'",
+   "import { loadShippingSuppliers } from '@/lib/shipping-server'\nimport { NO_FREE_SHIPPING_THRESHOLD } from '@/lib/shipping-quote'",
+   1
+  ],
+  [
+   "  const row = { name, shipping_fee: fee, free_shipping_threshold: 50000 }",
+   "  const row = { name, shipping_fee: fee, free_shipping_threshold: body?.noFreeShipping === true ? NO_FREE_SHIPPING_THRESHOLD : 50000 }",
+   1
+  ]
+ ],
+ "app/components/SupplierSelector.tsx": [
+  [
+   "import type { ShippingSupplier } from '@/lib/shipping-quote'",
+   "import { hasFreeShipping, type ShippingSupplier } from '@/lib/shipping-quote'",
+   1
+  ],
+  [
+   "  const [fee, setFee] = useState('4000')\n",
+   "  const [fee, setFee] = useState('4000')\n  const [noFree, setNoFree] = useState(false)\n",
+   1
+  ],
+  [
+   "body: JSON.stringify({ id: editing || undefined, name, shippingFee: Number(fee) })",
+   "body: JSON.stringify({ id: editing || undefined, name, shippingFee: Number(fee), noFreeShipping: noFree })",
+   1
+  ],
+  [
+   "setOpen(false); setEditing(''); setName(''); setFee('4000')",
+   "setOpen(false); setEditing(''); setName(''); setFee('4000'); setNoFree(false)",
+   1
+  ],
+  [
+   "{supplier.name} · 배송비 {supplier.shipping_fee.toLocaleString()}원</option>",
+   "{supplier.name} · 배송비 {supplier.shipping_fee.toLocaleString()}원{hasFreeShipping(supplier.free_shipping_threshold) ? '' : ' · 무료배송 없음'}</option>",
+   1
+  ],
+  [
+   "<p className=\"text-xs text-gray-500\">같은 배송처의 상품 합계 50,000원 이상 무료배송. 배송처가 다르면 배송비를 각각 계산합니다.</p>",
+   "<p className=\"text-xs text-gray-500\">배송처마다 주문당 배송비를 1회 받습니다. 같은 배송처 상품 합계 50,000원 이상은 무료배송(무료배송 없음으로 저장한 배송처 제외). 배송처가 다르면 배송비를 각각 계산합니다.</p>",
+   1
+  ],
+  [
+   "onClick={() => { setEditing(''); setName(''); setFee('4000'); setOpen(!open) }}",
+   "onClick={() => { setEditing(''); setName(''); setFee('4000'); setNoFree(false); setOpen(!open) }}",
+   1
+  ],
+  [
+   "setEditing(value); setName(selected.name); setFee(String(selected.shipping_fee)); setOpen(true)",
+   "setEditing(value); setName(selected.name); setFee(String(selected.shipping_fee)); setNoFree(!hasFreeShipping(selected.free_shipping_threshold)); setOpen(true)",
+   1
+  ],
+  [
+   "      <button type=\"button\" disabled={busy || !name.trim() || !fee.trim()} onClick={() => void save()} className=\"border rounded-lg px-3 py-2 text-sm font-bold text-blue-700 disabled:opacity-40\">{busy ? '저장 중…' : '배송처 저장'}</button>\n    </div>}",
+   "      <button type=\"button\" disabled={busy || !name.trim() || !fee.trim()} onClick={() => void save()} className=\"border rounded-lg px-3 py-2 text-sm font-bold text-blue-700 disabled:opacity-40\">{busy ? '저장 중…' : '배송처 저장'}</button>\n      <label className=\"sm:col-span-3 flex items-center gap-2 text-xs text-gray-700\"><input type=\"checkbox\" checked={noFree} onChange={e => setNoFree(e.target.checked)} /> 무료배송 없음 (최저가 상품: 금액과 관계없이 주문당 배송비 1회)</label>\n    </div>}",
+   1
+  ]
+ ],
+ "app/components/ProductShippingInfo.tsx": [
+  [
+   "'use client'\nimport { useEffect, useState } from 'react'",
+   "'use client'\nimport { useEffect, useState } from 'react'\nimport { hasFreeShipping } from '@/lib/shipping-quote'",
+   1
+  ],
+  [
+   "    <p className=\"mt-2 text-xs text-gray-600\">같은 배송처 상품끼리 합산해",
+   "    {info && !hasFreeShipping(info.freeShippingThreshold) ? <p className=\"mt-2 text-xs text-gray-600\" data-lowest-price-shipping><b className=\"text-pink-600\">최저가 상품</b>이라 배송비 {info.shippingFee.toLocaleString()}원이 별도로 붙어요. 같은 배송처 상품은 여러 개 담아도 <b>주문당 1회만</b> 부과됩니다. 다른 배송처 상품은 배송비를 각각 계산합니다.</p> : <p className=\"mt-2 text-xs text-gray-600\">같은 배송처 상품끼리 합산해",
+   1
+  ],
+  [
+   "다른 배송처 상품은 배송비를 각각 계산합니다.</p>\n    <a href",
+   "다른 배송처 상품은 배송비를 각각 계산합니다.</p>}\n    <a href",
+   1
+  ]
+ ],
+ "app/components/ShippingBreakdown.tsx": [
+  [
+   "import type { ShippingGroup } from '@/lib/shipping-quote'",
+   "import { hasFreeShipping, type ShippingGroup } from '@/lib/shipping-quote'",
+   1
+  ],
+  [
+   "<p className=\"text-xs text-gray-600\">같은 배송처 상품끼리 합산하며, 배송처별 50,000원 이상 구매 시 무료입니다.</p>",
+   "<p className=\"text-xs text-gray-600\">같은 배송처 상품끼리 묶어 배송처마다 배송비를 <b>주문당 1회</b>만 받습니다. 배송처가 다른 상품은 따로 출고되어 배송비가 각각 부과됩니다.</p>",
+   1
+  ],
+  [
+   "{`배송비 : ${group.shippingFee ? `${group.shippingFee.toLocaleString()}원` : '무료'}`}</span></div>",
+   "{`배송비 : ${group.shippingFee ? `${group.shippingFee.toLocaleString()}원 (1회)` : '무료'}`}</span></div>",
+   1
+  ],
+  [
+   "      <p className=\"mt-1 text-xs text-gray-500\">상품 합계 {group.subtotal.toLocaleString()}원</p>",
+   "      <p className=\"mt-1 text-xs text-gray-500\">상품 {group.productIds.length}종 · 합계 {group.subtotal.toLocaleString()}원</p>\n      {!hasFreeShipping(group.freeShippingThreshold) && <p className=\"mt-1 text-xs font-bold text-pink-600\" data-lowest-price-shipping>최저가 상품 · 여러 개 담아도 배송비는 주문당 1회</p>}",
+   1
+  ]
+ ],
+ "app/StorefrontPage.tsx": [
+  [
+   "<h2 className={sanrio.mallTitle}>산리오MALL <span>전용관</span></h2>",
+   "<h2 className={sanrio.mallTitle}>산리오MALL <span>전용관</span></h2><p className={sanrio.shipNotice} data-sanrio-shipping>💗 <b>최저가</b>로 판매해요! 배송비 <b>4,000원</b>은 배송처별로 <b>주문당 1회</b>만 붙어요. 여러 개 담아도 한 번만!</p>",
+   1
+  ]
+ ],
+ "app/components/SanrioMall.module.css": [
+  [
+   "@@APPEND@@",
+   "\n/* 산리오MALL shipping notice: lowest price, one 4,000원 fee per order. */\n.shipNotice { margin-top: 8px; padding: 10px 14px; border-radius: 14px; border: 1px solid #fbcfe8; background: linear-gradient(90deg, #fff1f7, #ffe4f1); color: #9d174d; font-size: 13px; line-height: 1.5; word-break: keep-all; }\n.shipNotice b { color: #db2777; }\n@media (min-width: 640px) { .shipNotice { font-size: 16px; padding: 12px 18px; } }\n",
+   0
+  ]
+ ]
+}
