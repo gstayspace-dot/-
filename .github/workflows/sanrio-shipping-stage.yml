@@ -1,5 +1,5 @@
 name: Stage 산리오MALL shipping guidance (no production traffic)
-# rev 2
+# rev 3
 on:
   push:
     branches: [fix/product-cart-confirm]
@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          INSPECT='lib/shipping-quote.ts,app/components/ProductShippingInfo.tsx,app/components/ShippingBreakdown.tsx,app/cart/LegacyCartPage.tsx,app/api/products/[id]/shipping/route.ts,lib/supplier-shipping.ts' python3 patches/sanrio-shipping/stage.py 2>&1 | tee stage.log
+          INSPECT='app/api/admin/suppliers/route.ts,app/components/SupplierSelector.tsx' python3 patches/sanrio-shipping/stage.py 2>&1 | tee stage.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1500 stage.log | paste -sd ' ' -)"; fi
           exit "$status"
