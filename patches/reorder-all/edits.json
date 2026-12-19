@@ -1,0 +1,24 @@
+{
+ "app/api/products/reorder/legacy.ts": [
+  [
+   "async function readOrderedRows() {\n  return supabase\n    .from('products')\n    .select('id,sort_order,created_at,is_live')\n    .neq('id', BRAND_REGISTRY_PRODUCT_ID)\n    .neq('id', CATEGORY_REGISTRY_PRODUCT_ID)\n    .neq('id', PRODUCT_META_REGISTRY_PRODUCT_ID)\n    .order('sort_order', { ascending: true, nullsFirst: false })\n    .order('created_at', { ascending: false })\n}",
+   "// Supabase returns at most 1,000 rows per request. Read every page so products\n// past the first 1,000 (the shop now has more) can still be found and moved.\nasync function readOrderedRows(): Promise<{ data: ProductOrderRow[] | null; error: { message: string } | null }> {\n  const pageSize = 1000\n  const all: ProductOrderRow[] = []\n  for (let from = 0; from < 100_000; from += pageSize) {\n    const { data, error } = await supabase\n      .from('products')\n      .select('id,sort_order,created_at,is_live')\n      .neq('id', BRAND_REGISTRY_PRODUCT_ID)\n      .neq('id', CATEGORY_REGISTRY_PRODUCT_ID)\n      .neq('id', PRODUCT_META_REGISTRY_PRODUCT_ID)\n      .order('sort_order', { ascending: true, nullsFirst: false })\n      .order('created_at', { ascending: false })\n      .order('id', { ascending: true })\n      .range(from, from + pageSize - 1)\n    if (error) return { data: null, error }\n    const rows = (data ?? []) as ProductOrderRow[]\n    all.push(...rows)\n    if (rows.length < pageSize) break\n  }\n  return { data: all, error: null }\n}\n\n// A full renumber only needs to write rows whose order actually changes.\nfunction changedOnly(updates: SortUpdate[], rows: ProductOrderRow[]) {\n  const current = new Map(rows.map(row => [row.id, row.sort_order]))\n  return updates.filter(update => current.get(update.id) !== update.sortOrder)\n}",
+   1
+  ],
+  [
+   "  const batchSize = 10\n",
+   "  const batchSize = 25\n",
+   1
+  ],
+  [
+   "    const updates = evenlySpacedUpdates((rows ?? []) as ProductOrderRow[])\n",
+   "    const updates = changedOnly(evenlySpacedUpdates((rows ?? []) as ProductOrderRow[]), (rows ?? []) as ProductOrderRow[])\n",
+   1
+  ],
+  [
+   "      updates = result.updates\n    }\n\n    const error = await applySortUpdates(updates)",
+   "      updates = result.updates\n    }\n    updates = changedOnly(updates, orderedRows)\n\n    const error = await applySortUpdates(updates)",
+   1
+  ]
+ ]
+}
