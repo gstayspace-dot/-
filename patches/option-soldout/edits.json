@@ -12,5 +12,19 @@
    "{(product.isSoldOut === true && ![...(product.purchaseConfig?.variants ?? []), ...(product.purchaseConfig?.addons ?? [])].some(choice => choice.productId === product.id)) || (productIsSoldOut(product) && !product.purchaseConfig?.variants.length) ?",
    1
   ]
+ ],
+ "lib/bundle-rules.ts": [
+  [
+   "  return parents.length > 0 && parents.every(([, entry]) => entry.isSoldOut === true)\n",
+   "  // A representative that lists itself as one of its choices: its 품절 closes only that choice, not the other options.\n  return parents.length > 0 && parents.every(([parentId, entry]) => entry.isSoldOut === true && !choiceIds(entry).includes(parentId))\n",
+   1
+  ]
+ ],
+ "app/api/products/legacy.ts": [
+  [
+   "quantity: includeHidden ? product.quantity : product.isSoldOut ? 0 : group?.variants.length ?",
+   "quantity: includeHidden ? product.quantity : product.isSoldOut && !(group && [...group.variants, ...group.addons].some(c => c.productId === product.id)) ? 0 : group?.variants.length ?",
+   1
+  ]
  ]
 }

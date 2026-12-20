@@ -129,7 +129,7 @@ with tempfile.TemporaryDirectory(prefix="living-option-soldout-") as td:
  lint=subprocess.run(["npx","next","lint","--no-cache"],cwd=check_source,capture_output=True,text=True,timeout=180)
  if lint.returncode:print(lint.stdout+lint.stderr,flush=True);raise RuntimeError("Full source lint validation failed")
  print("Full source lint check passed",flush=True)
- for test in ["patches/admin-filter/test.cjs","patches/supplier-group/test.cjs","patches/search-drag/test.cjs","patches/search-move/test.cjs","patches/option-name/test.cjs","patches/lookup-sms/test.cjs","patches/orders-speed/test.cjs","patches/address-popup/test.cjs","patches/product-image/test.cjs","patches/back-exit/test.cjs","patches/bundle-order/test.cjs"]:
+ for test in ["patches/admin-filter/test.cjs","patches/option-soldout/test.cjs","patches/search-drag/test.cjs","patches/search-move/test.cjs","patches/option-name/test.cjs","patches/lookup-sms/test.cjs","patches/orders-speed/test.cjs","patches/address-popup/test.cjs","patches/product-image/test.cjs","patches/back-exit/test.cjs","patches/bundle-order/test.cjs"]:
   subprocess.run(["node",str(pathlib.Path(test).resolve()),str(check_source)],check=True,timeout=60)
  subprocess.run(["node",str(pathlib.Path("patches/quick-options/test.cjs").resolve()),str(check_source)],check=True,timeout=60)
 
