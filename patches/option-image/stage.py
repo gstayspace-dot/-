@@ -1,4 +1,4 @@
-"""Stage option product images: an option without its own picture shows its representative product's image (owner report 2026-12-20). Never moves production traffic."""
+"""Stage option product images (an option without its own picture shows its representative's image) and the admin full product list past 1,000 rows (owner report 2026-12-20). Never moves production traffic."""
 import copy,hashlib,json,os,pathlib,re,shutil,stat,subprocess,tarfile,tempfile,urllib.error,urllib.request,zipfile
 PROJECT="primeval-falcon-491105-i9"; REGION="asia-northeast3"; SERVICE="yeongjinsangsa"
 DOMAINS=["https://yeongjinsangsa-865821327055.asia-northeast3.run.app","https://xn--oi2bm5bw2c73c.com"]
@@ -199,6 +199,16 @@ with tempfile.TemporaryDirectory(prefix="living-option-image-") as td:
  with urllib.request.urlopen(candidate_url+"/api/products/c320f639-471b-4961-bee4-786935cd545c/configuration",timeout=40) as response:conf=json.load(response)
  open_choices=[c for c in conf["config"]["variants"] if not next((p for p in conf["products"] if p["id"]==c["productId"]),{}).get("isSoldOut") and next((p for p in conf["products"] if p["id"]==c["productId"]),{}).get("quantity",0)>0]
  print("Danish set open choices: "+str(len(open_choices)),flush=True)
+ # Option without its own picture now gets the representative's image.
+ opt=[c["productId"] for c in conf["config"]["variants"] if c["productId"]!="c320f639-471b-4961-bee4-786935cd545c"][0]
+ req=urllib.request.Request(candidate_url+"/api/products/"+opt+"/image",method="GET")
+ class NoRedirect(urllib.request.HTTPRedirectHandler):
+  def redirect_request(self,*a,**k):return None
+ try:
+  code=urllib.request.build_opener(NoRedirect).open(req,timeout=40).status
+ except urllib.error.HTTPError as e:code=e.code
+ assert code in (200,307),"option image still missing: "+str(code)
+ print("option image status: "+str(code),flush=True)
  with urllib.request.urlopen(candidate_url+"/api/products/484bed71-baa3-49bf-b697-eff2e7c3c339/configuration",timeout=40) as response:assert "config" in json.load(response)
  YETI={"User-Agent":"Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)"}
  with urllib.request.urlopen(urllib.request.Request(candidate_url+"/",headers=YETI),timeout=40) as response:

@@ -1,1 +1,26 @@
-{}
+{
+ "app/api/products/[id]/image/route.ts": [
+  [
+   "import { supabase } from '@/lib/supabaseClient'\n",
+   "import { readProductMetaRegistry, supabase } from '@/lib/supabaseClient'\n",
+   1
+  ],
+  [
+   "  if (error || !imageUrl) return new NextResponse(null, { status: 404 })\n",
+   "  if (error) return new NextResponse(null, { status: 404 })\n  if (!imageUrl) {\n    // An option product without its own picture shows its representative product's image (cart, order form).\n    const registry = await readProductMetaRegistry().catch(() => null)\n    const parent = registry ? Object.entries(registry).find(([id, entry]) => id !== params.id && [...(entry?.purchaseConfig?.variants ?? []), ...(entry?.purchaseConfig?.addons ?? [])].some(choice => choice.productId === params.id)) : undefined\n    if (!parent) return new NextResponse(null, { status: 404 })\n    const { data: parentRow } = await supabase.from('products').select('image_url').eq('id', parent[0]).maybeSingle()\n    return imageResponse((parentRow as { image_url?: string | null } | null)?.image_url ?? '')\n  }\n",
+   1
+  ]
+ ],
+ "app/api/products/legacy.ts": [
+  [
+   "  if (adminSearch || adminBrand || adminCategory) {\n",
+   "  // The admin full list (option dropdowns, 품절 체크) reads every row in pages of 500: one request stops at 1,000 rows.\n  type ProductPage = Awaited<ReturnType<typeof buildQuery>>\n  async function readAllAdminRows(): Promise<ProductPage> {\n    const first = await buildQuery(0)\n    if (first.error) return first\n    const all = [...(first.data ?? [])]\n    for (let start = 500, last = all.length; last === 500; start += 500) {\n      const page = await buildQuery(start)\n      if (page.error) return page\n      all.push(...(page.data ?? []))\n      last = (page.data ?? []).length\n    }\n    return { ...first, data: all } as ProductPage\n  }\n\n  if (adminSearch || adminBrand || adminCategory) {\n",
+   1
+  ],
+  [
+   "  let { data, error, count } = await buildQuery()\n",
+   "  let { data, error, count } = includeHidden && !hasPagination ? await readAllAdminRows() : await buildQuery()\n",
+   1
+  ]
+ ]
+}
