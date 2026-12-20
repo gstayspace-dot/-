@@ -1,0 +1,9 @@
+{
+ "app/components/ConfiguredPurchase.tsx": [
+  [
+   "      const mains = config.variants.length ? config.variants.map(c => c.productId) : [product.id]\n      if (!selected.some(id => mains.includes(id))) throw Error('메인 상품의 색상 또는 옵션을 선택해주세요.')\n",
+   "      // Add-on products may be ordered on their own; only an empty selection is refused.\n      if (!selected.length) throw Error('구매할 상품을 선택해주세요.')\n",
+   1
+  ]
+ ]
+}
