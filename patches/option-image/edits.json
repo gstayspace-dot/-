@@ -13,8 +13,8 @@
  ],
  "app/api/products/legacy.ts": [
   [
-   "  if (adminSearch || adminBrand || adminCategory) {\n",
-   "  // The admin full list (option dropdowns, 품절 체크) reads every row in pages of 500: one request stops at 1,000 rows.\n  type ProductPage = Awaited<ReturnType<typeof buildQuery>>\n  async function readAllAdminRows(): Promise<ProductPage> {\n    const first = await buildQuery(0)\n    if (first.error) return first\n    const all = [...(first.data ?? [])]\n    for (let start = 500, last = all.length; last === 500; start += 500) {\n      const page = await buildQuery(start)\n      if (page.error) return page\n      all.push(...(page.data ?? []))\n      last = (page.data ?? []).length\n    }\n    return { ...first, data: all } as ProductPage\n  }\n\n  if (adminSearch || adminBrand || adminCategory) {\n",
+   "  if (adminSearch || adminBrand || adminCategory || adminSupplier) {\n",
+   "  // The admin full list (option dropdowns, 품절 체크) reads every row in pages of 500: one request stops at 1,000 rows.\n  type ProductPage = Awaited<ReturnType<typeof buildQuery>>\n  async function readAllAdminRows(): Promise<ProductPage> {\n    const first = await buildQuery(0)\n    if (first.error) return first\n    const all = [...(first.data ?? [])]\n    for (let start = 500, last = all.length; last === 500; start += 500) {\n      const page = await buildQuery(start)\n      if (page.error) return page\n      all.push(...(page.data ?? []))\n      last = (page.data ?? []).length\n    }\n    return { ...first, data: all } as ProductPage\n  }\n\n  if (adminSearch || adminBrand || adminCategory || adminSupplier) {\n",
    1
   ],
   [
