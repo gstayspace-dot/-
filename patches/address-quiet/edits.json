@@ -1,0 +1,26 @@
+{
+ "app/components/AddressSearchInput.tsx": [
+  [
+   "  // Search automatically while the customer types (after a short pause).\n  useEffect(() => {\n    if (!searchOpen) return\n    const query = searchQuery.trim()\n    if (query.length < 2) { setSearchResults([]); setHasSearched(false); return }\n    const timer = window.setTimeout(() => { void searchAddress() }, 350)\n    return () => window.clearTimeout(timer)\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [searchQuery, searchOpen])\n",
+   "  // No search while typing (owner request 2026-12-20): results appear only after 검색 or Enter.\n  // Editing the words hides the previous results so a long list never unfolds on its own.\n  useEffect(() => {\n    setSearchResults([]); setHasSearched(false)\n  }, [searchQuery])\n",
+   1
+  ],
+  [
+   "          placeholder=\"배송 주소와 상세주소를 직접 입력하세요\"\n",
+   "          placeholder=\"배송 주소와 상세주소를 직접 입력하세요\"\n          lang=\"ko\"\n          inputMode=\"text\"\n          autoComplete=\"off\"\n",
+   1
+  ]
+ ],
+ "app/admin/orders/OrderEntry.tsx": [
+  [
+   "onChange={e => setSearch(e.target.value)}",
+   "onChange={e => setSearch(e.target.value)} lang=\"ko\" inputMode=\"text\" autoComplete=\"off\"",
+   1
+  ],
+  [
+   "autoComplete=\"name\" required maxLength={100}",
+   "autoComplete=\"name\" lang=\"ko\" inputMode=\"text\" required maxLength={100}",
+   1
+  ]
+ ]
+}
