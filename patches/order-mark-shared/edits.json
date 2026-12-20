@@ -1,0 +1,19 @@
+{
+ "app/admin/orders/LegacyOrdersPage.tsx": [
+  [
+   "  useEffect(() => { try { setPrintedOrders(JSON.parse(localStorage.getItem(PRINTED_ORDERS_KEY) || '{}') || {}) } catch { setPrintedOrders({}) } }, [])\n",
+   "  useEffect(() => {\n    let local: Record<string, string> = {}\n    try { local = JSON.parse(localStorage.getItem(PRINTED_ORDERS_KEY) || '{}') || {} } catch { local = {} }\n    setPrintedOrders(local)\n    // Shared record: every admin device (PC, phone) sees the same 출력완료 marks.\n    let active = true\n    fetch('/api/admin/orders/printed', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then((data: { available?: boolean; printed?: Record<string, string> } | null) => {\n      if (!active || !data?.available) return\n      const shared = data.printed ?? {}\n      setPrintedOrders(prev => ({ ...prev, ...shared }))\n      // Marks made on this device before the shared record existed are sent up once, keeping their time.\n      const byTime = new Map<string, string[]>()\n      for (const [id, at] of Object.entries(local)) if (!shared[id]) byTime.set(at, [...(byTime.get(at) ?? []), id])\n      byTime.forEach((orderIds, printedAt) => { void fetch('/api/admin/orders/printed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderIds, printedAt }) }).catch(() => undefined) })\n    }).catch(() => undefined)\n    return () => { active = false }\n  }, [])\n",
+   1
+  ],
+  [
+   "      try { localStorage.setItem(PRINTED_ORDERS_KEY, JSON.stringify(next)) } catch { /* storage full or blocked: the download itself still worked */ }\n      return next\n    })\n",
+   "      try { localStorage.setItem(PRINTED_ORDERS_KEY, JSON.stringify(next)) } catch { /* storage full or blocked: the download itself still worked */ }\n      return next\n    })\n    void fetch('/api/admin/orders/printed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderIds: exportOrders.map(order => order.id), printedAt }) }).catch(() => undefined)\n",
+   1
+  ],
+  [
+   "  // 발주서 출력완료: order id → when its 발주서 was downloaded. Kept in this admin browser only.\n",
+   "  // 발주서 출력완료: order id → when its 발주서 was downloaded. Shared by all admin devices (server), with this browser as a backup.\n",
+   1
+  ]
+ ]
+}
