@@ -1,0 +1,16 @@
+{
+ "app/components/ConfiguredPurchase.tsx": [
+  [
+   "  // A representative product marked sold out stops the whole bundle, whatever its options' stock.\n  const representativeSoldOut = products.find(p => p.id === product.id)?.isSoldOut === true\n",
+   "  // A representative product marked sold out stops the whole bundle, whatever its options' stock —\n  // unless the representative is itself one of the choices: then its 품절 only closes that one choice.\n  const representativeIsChoice = [...config.variants, ...config.addons].some(choice => choice.productId === product.id)\n  const representativeSoldOut = !representativeIsChoice && products.find(p => p.id === product.id)?.isSoldOut === true\n",
+   1
+  ]
+ ],
+ "app/product/[id]/LegacyProductPage.tsx": [
+  [
+   "{product.isSoldOut === true || (productIsSoldOut(product) && !product.purchaseConfig?.variants.length) ?",
+   "{(product.isSoldOut === true && ![...(product.purchaseConfig?.variants ?? []), ...(product.purchaseConfig?.addons ?? [])].some(choice => choice.productId === product.id)) || (productIsSoldOut(product) && !product.purchaseConfig?.variants.length) ?",
+   1
+  ]
+ ]
+}
