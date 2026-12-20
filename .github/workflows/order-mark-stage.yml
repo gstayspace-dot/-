@@ -1,5 +1,5 @@
 name: Stage 발주서 출력완료 mark (no production traffic)
-# rev 1
+# rev 2
 on:
   push:
     branches: [fix/product-cart-confirm]
@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          INSPECT="app/admin/orders/LegacyOrdersPage.tsx,lib/receipt-admin-auth.ts,app/api/admin/orders/route.ts" python3 patches/order-mark/stage.py 2>&1 | tee stage.log
+          python3 patches/order-mark/stage.py 2>&1 | tee stage.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1500 stage.log | paste -sd ' ' -)"; fi
           exit "$status"

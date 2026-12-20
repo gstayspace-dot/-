@@ -1,1 +1,24 @@
-{}
+{
+ "app/admin/orders/LegacyOrdersPage.tsx": [
+  [
+   "  const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(new Set())\n",
+   "  const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(new Set())\n  // 발주서 출력완료: order id → when its 발주서 was downloaded. Kept in this admin browser only.\n  const [printedOrders, setPrintedOrders] = useState<Record<string, string>>({})\n  useEffect(() => { try { setPrintedOrders(JSON.parse(localStorage.getItem(PRINTED_ORDERS_KEY) || '{}') || {}) } catch { setPrintedOrders({}) } }, [])\n",
+   1
+  ],
+  [
+   "function buildLegacyOrderWorkbook(",
+   "const PRINTED_ORDERS_KEY = 'admin_order_sheet_printed_v1'\n\nfunction buildLegacyOrderWorkbook(",
+   1
+  ],
+  [
+   "    a.remove()\n    setTimeout(() => URL.revokeObjectURL(url), 1000)\n  }\n",
+   "    a.remove()\n    setTimeout(() => URL.revokeObjectURL(url), 1000)\n    const printedAt = new Date().toISOString()\n    setPrintedOrders(prev => {\n      const next = { ...prev }\n      for (const order of exportOrders) next[order.id] = printedAt\n      // Keep the record small: forget marks older than 120 days.\n      const cutoff = Date.now() - 120 * 86400000\n      for (const [id, at] of Object.entries(next)) if (!(Date.parse(at) > cutoff)) delete next[id]\n      try { localStorage.setItem(PRINTED_ORDERS_KEY, JSON.stringify(next)) } catch { /* storage full or blocked: the download itself still worked */ }\n      return next\n    })\n  }\n",
+   1
+  ],
+  [
+   "                      className=\"h-4 w-4 accent-green-600\"\n                    />\n                    <span className=\"text-xs font-black text-gray-500\">#{order.id.slice(0, 8).toUpperCase()}</span>",
+   "                      className=\"h-4 w-4 accent-green-600\"\n                    />\n                    {printedOrders[order.id] && (\n                      <span\n                        data-order-printed\n                        title={`발주서 출력: ${new Date(printedOrders[order.id]).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`}\n                        className=\"text-[10px] font-bold text-gray-400 border border-gray-200 rounded px-1 py-px leading-none\"\n                      >\n                        출력완료\n                      </span>\n                    )}\n                    <span className=\"text-xs font-black text-gray-500\">#{order.id.slice(0, 8).toUpperCase()}</span>",
+   1
+  ]
+ ]
+}
