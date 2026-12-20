@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory(prefix="living-option-image-") as td:
  hashes={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob("*") if p.is_file()}
  assert hashes.get("lib/quick-options.ts")==hashlib.sha256(pathlib.Path("patches/option-name/lib/quick-options.ts").read_bytes()).hexdigest(),"Serving source is not the option-name release"
  assert hashes.get("lib/sms.ts")==hashlib.sha256(pathlib.Path("patches/lookup-sms/lib/sms.ts").read_bytes()).hexdigest(),"Serving source lost the lookup-sms release"
- assert hashes.get("lib/bundle-rules.ts")==hashlib.sha256(pathlib.Path("patches/supplier-group/lib/bundle-rules.ts").read_bytes()).hexdigest(),"Serving source is not the supplier-group release"
+ assert b"!choiceIds(entry).includes(parentId)" in (source/"lib/bundle-rules.ts").read_bytes() and b"bundleSupplierFollowers" in (source/"lib/bundle-rules.ts").read_bytes(),"Serving source is not the option-soldout release"
  assert b"supplierFilter" in (source/"app/admin/products/LegacyProductsPage.tsx").read_bytes() and b"brandFilter" in (source/"app/admin/products/LegacyProductsPage.tsx").read_bytes(),"Serving source is not the admin 배송처 filter release"
  assert hashes.get("public/images/one-top-ecogen-detail.jpg")==hashlib.sha256(pathlib.Path("patches/ecogen-detail/public/images/one-top-ecogen-detail.jpg").read_bytes()).hexdigest(),"Serving source lost the ecogen-detail release"
  assert b"PortalProducts" not in (source/"app/page.tsx").read_bytes() and b"PrivatePortal" in (source/"app/page.tsx").read_bytes(),"Serving source is not the portal-remove release"

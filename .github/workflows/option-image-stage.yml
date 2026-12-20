@@ -1,5 +1,5 @@
 name: Stage option product images (no production traffic)
-# rev 1
+# rev 2
 on:
   push:
     branches: [fix/product-cart-confirm]
@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          INSPECT="app/api/products/[id]/image/route.ts" python3 patches/option-image/stage.py 2>&1 | tee stage.log
+          INSPECT="app/api/products/[id]/image/route.ts,app/admin/products/LegacyProductsPage.tsx" python3 patches/option-image/stage.py 2>&1 | tee stage.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1500 stage.log | paste -sd ' ' -)"; fi
           exit "$status"
