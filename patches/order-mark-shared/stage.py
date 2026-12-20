@@ -112,7 +112,7 @@ with tempfile.TemporaryDirectory(prefix="living-order-mark-shared-") as td:
   (source/path).write_bytes((PATCH/path).read_bytes());print("Replaced "+path,flush=True)
  for path in NEW_FILES:
   assert not (source/path).exists(),"New file already exists: "+path
-  (source/path).write_bytes((PATCH/path).read_bytes());print("New file "+path,flush=True)
+  (source/path).parent.mkdir(parents=True,exist_ok=True);(source/path).write_bytes((PATCH/path).read_bytes());print("New file "+path,flush=True)
  after={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob("*") if p.is_file()}
  assert {p for p in set(hashes)|set(after) if hashes.get(p)!=after.get(p)}==set(MANIFEST)
  assert service()["metadata"]["generation"]==before["metadata"]["generation"],"Concurrent deployment"
