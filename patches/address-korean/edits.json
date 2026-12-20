@@ -1,0 +1,14 @@
+{
+ "app/components/AddressSearchInput.tsx": [
+  [
+   "              type=\"search\"\n              value={searchQuery}\n",
+   "              type=\"text\"\n              lang=\"ko\"\n              inputMode=\"text\"\n              autoComplete=\"off\"\n              autoCorrect=\"off\"\n              autoCapitalize=\"off\"\n              spellCheck={false}\n              value={searchQuery}\n",
+   1
+  ],
+  [
+   "            autoComplete=\"address-line2\"\n",
+   "            autoComplete=\"address-line2\"\n            lang=\"ko\"\n            inputMode=\"text\"\n",
+   1
+  ]
+ ]
+}
