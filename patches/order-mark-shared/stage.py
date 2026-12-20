@@ -186,7 +186,7 @@ with tempfile.TemporaryDirectory(prefix="living-order-mark-shared-") as td:
  code,_=status(candidate_url,"/api/admin/orders")
  assert code==401,"Admin order list must require administrator login (got "+str(code)+")"
  for method,data in (("GET",None),("POST",b'{"orderIds":["00000000-0000-0000-0000-000000000000"]}')):
-  code=status(candidate_url,"/api/admin/orders/printed",method,data)
+  code,_=status(candidate_url,"/api/admin/orders/printed",method,data)
   assert code==401,"출력완료 record must require administrator login ("+method+" got "+str(code)+")"
  code,_=status(candidate_url,"/api/admin/orders/export?from=2026-12-01&to=2026-12-08&supplier=all")
  assert code==401,"Purchase-order export must require administrator login (got "+str(code)+")"
