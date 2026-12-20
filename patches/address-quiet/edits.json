@@ -9,6 +9,11 @@
    "          placeholder=\"배송 주소와 상세주소를 직접 입력하세요\"\n",
    "          placeholder=\"배송 주소와 상세주소를 직접 입력하세요\"\n          lang=\"ko\"\n          inputMode=\"text\"\n          autoComplete=\"off\"\n",
    1
+  ],
+  [
+   "도로명·건물명·지번을 입력하면 아래에 주소가 바로 나와요. 예: 판교역로 235, 래미안아파트",
+   "도로명·건물명·지번을 입력하고 검색을 눌러주세요. 예: 판교역로 235, 래미안아파트",
+   1
   ]
  ],
  "app/admin/orders/OrderEntry.tsx": [
