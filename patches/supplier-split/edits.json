@@ -1,0 +1,24 @@
+{
+ "app/admin/orders/LegacyOrdersPage.tsx": [
+  [
+   "    setTimeout(() => URL.revokeObjectURL(url), 1000)\n    const printedAt = new Date().toISOString()\n",
+   "    setTimeout(() => URL.revokeObjectURL(url), 1000)\n    markPrinted(exportOrders)\n  }\n\n  function markPrinted(exportOrders: OrderWithItems[]) {\n    const printedAt = new Date().toISOString()\n",
+   1
+  ],
+  [
+   "  const activeOrders  = orders.filter(o => !o.deleted_at)\n",
+   "  // 발주처별 다운로드: the ticked orders become one .xlsx per purchase-order destination (발주처).\n  async function downloadSupplierSheets() {\n    const exportOrders = selectedDisplayOrders\n    if (exportOrders.length === 0) { alert('엑셀로 다운로드할 주문을 먼저 체크해 주세요.'); return }\n    if (supplierSheetsRunning) return\n    supplierSheetsRunning = true\n    try {\n      const response = await fetch('/api/admin/orders/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderIds: exportOrders.map(order => order.id) }) })\n      const data = await response.json() as { files?: { name: string; data: string }[]; error?: string }\n      if (!response.ok) throw new Error(data.error || '')\n      const files = data.files ?? []\n      if (!files.length) throw new Error('선택한 주문에 발주할 상품이 없습니다.')\n      const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)\n      // One file after another: browsers drop downloads that start in the same instant.\n      files.forEach((file, index) => setTimeout(() => {\n        const bytes = Uint8Array.from(atob(file.data), c => c.charCodeAt(0))\n        const url = URL.createObjectURL(new Blob([bytes], { type: ORDER_WORKBOOK_MIME }))\n        const a = document.createElement('a')\n        a.href = url\n        a.download = `발주서-${file.name.replace(/[\\\\/:*?\"<>|]/g, '_')}-${today}.xlsx`\n        document.body.appendChild(a)\n        a.click()\n        a.remove()\n        setTimeout(() => URL.revokeObjectURL(url), 2000)\n      }, index * 500))\n      markPrinted(exportOrders)\n    } catch (error) {\n      alert(error instanceof Error && error.message ? error.message : '발주처별 발주서를 만들지 못했습니다. 다시 시도해주세요.')\n    } finally {\n      supplierSheetsRunning = false\n    }\n  }\n\n  const activeOrders  = orders.filter(o => !o.deleted_at)\n",
+   1
+  ],
+  [
+   "              발주서 다운로드 ({selectedDisplayOrders.length})\n            </button>\n",
+   "              발주서 다운로드 ({selectedDisplayOrders.length})\n            </button>\n            <button\n              onClick={() => void downloadSupplierSheets()}\n              disabled={selectedDisplayOrders.length === 0}\n              data-supplier-sheets\n              title=\"선택한 주문을 발주처마다 따로 엑셀 파일로 저장합니다\"\n              className=\"text-xs text-blue-600 hover:text-blue-700 font-bold border border-blue-200 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed\"\n            >\n              발주처별 다운로드 ({selectedDisplayOrders.length})\n            </button>\n",
+   1
+  ],
+  [
+   "const PRINTED_ORDERS_KEY = 'admin_order_sheet_printed_v1'\n",
+   "const PRINTED_ORDERS_KEY = 'admin_order_sheet_printed_v1'\n// Guards the 발주처별 다운로드 button against a double tap while its files are being made.\nlet supplierSheetsRunning = false\n",
+   1
+  ]
+ ]
+}
