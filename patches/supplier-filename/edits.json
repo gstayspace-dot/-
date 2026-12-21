@@ -1,0 +1,14 @@
+{
+ "app/admin/orders/LegacyOrdersPage.tsx": [
+  [
+   "let supplierSheetsRunning = false\n",
+   "let supplierSheetsRunning = false\n// 발주처별 다운로드 saves each file under the 거래처명 (owner list 2026-12-21). File name only: sheets keep the 수입원 name.\nconst SUPPLIER_FILE_NAMES: Record<string, string> = {\n  '수입원_A': '클래딘',\n  '수입원_B': '바이미니',\n  '수입원_C': '동양키친나라',\n  '수입원_D': '대산',\n  '수입원_E': '실버스타',\n  '수입원_G': '제너',\n  '수입원_K': '국민B2B',\n  '수입원_L': '세미유통',\n  '수입원_M': '모브플러스',\n  '수입원_S': '제이지디',\n  '수입원_산리오1': '천유',\n  '수입원_산리오2': '지원몰',\n  '기본배송': '바이미니',\n}\nfunction supplierFileName(name: string) {\n  return (SUPPLIER_FILE_NAMES[name.trim()] ?? name).replace(/[\\\\/:*?\"<>|]/g, '_')\n}\n",
+   1
+  ],
+  [
+   "        a.download = `발주서-${file.name.replace(/[\\\\/:*?\"<>|]/g, '_')}-${today}.xlsx`\n",
+   "        a.download = `발주서-${supplierFileName(file.name)}-${today}.xlsx`\n",
+   1
+  ]
+ ]
+}
