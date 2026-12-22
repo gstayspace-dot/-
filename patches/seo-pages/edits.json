@@ -1,1 +1,46 @@
-{}
+{
+ "lib/search-product-metadata.ts": [
+  [
+   "import { searchImagePath } from './search-image'\n",
+   "import { searchImagePath } from './search-image'\nimport { isSanrioMall, sanrioCharacters, SANRIO_CHARACTERS, storefrontCategory } from './catalog-category'\n",
+   1
+  ],
+  [
+   "const SHOP_DESCRIPTION = '주방·생활용품 시크릿몰 리빙라방. 정해진 기간에만 열리는 특가, 가입 없이 바로 만나보세요.'",
+   "const SHOP_DESCRIPTION = '산리오·헬로키티 정품과 네오플램·실버스타·테팔 주방용품 특가 시크릿몰 리빙라방. 가입 없이 바로 만나보세요.'",
+   1
+  ],
+  [
+   "export type SearchProduct = {id:string;name:string;hasImage:boolean;image:string;lastModified:string}",
+   "export type SearchProduct = {id:string;name:string;hasImage:boolean;image:string;lastModified:string;brand:string;category:string}",
+   1
+  ],
+  [
+   "lastModified:product.createdAt}))",
+   "lastModified:product.createdAt,brand:product.brand||'',category:product.category||''}))",
+   1
+  ],
+  [
+   "  const description = `${product.name}. 리빙라방에서 상품 사진과 상세정보를 확인하세요.`\n",
+   "  const description = `${product.name}. ${productSearchKeywords(product)}리빙라방 특가로 가입 없이 바로 구매하세요.`\n",
+   1
+  ],
+  [
+   "@@APPEND@@",
+   "\n// What a searcher would type for this product: 산리오MALL characters, or the brand and kind of kitchen item.\nfunction productSearchKeywords(product: SearchProduct) {\n  if (isSanrioMall(product)) {\n    const names = sanrioCharacters({ name: product.name }).filter(id => id !== 'other').map(id => SANRIO_CHARACTERS.find(c => c.id === id)?.name || '')\n    return `${names.length ? names.join('·') + ' ' : ''}산리오MALL 상품, 배송비는 배송처별 주문당 1회. `\n  }\n  const kind = storefrontCategory(product.category)\n  const brand = product.brand && !product.name.replace(/\\s+/g, '').includes(product.brand.replace(/\\s+/g, '')) ? product.brand + ' ' : ''\n  return `${brand}${kind && kind !== '미분류' && kind !== '기타' ? kind + ' ' : ''}주방·생활용품. `\n}\n",
+   1
+  ]
+ ],
+ "app/sitemap.xml/route.ts": [
+  [
+   "import { searchProducts, SEARCH_ORIGIN } from '@/lib/search-product-metadata'\n",
+   "import { searchProducts, SEARCH_ORIGIN } from '@/lib/search-product-metadata'\nimport { collectionPaths } from '@/lib/seo-collections'\n",
+   1
+  ],
+  [
+   "  const paths = ['/', '/living-live', '/policy/terms', '/policy/privacy', '/policy/refund']\n",
+   "  // Search landing pages (산리오MALL, its characters, kitchen brands) follow the shop pages.\n  const paths = ['/', '/living-live', '/policy/terms', '/policy/privacy', '/policy/refund', ...await collectionPaths().catch(() => [] as string[])]\n",
+   1
+  ]
+ ]
+}

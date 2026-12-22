@@ -4,7 +4,7 @@ PROJECT="primeval-falcon-491105-i9"; REGION="asia-northeast3"; SERVICE="yeongjin
 DOMAINS=["https://yeongjinsangsa-865821327055.asia-northeast3.run.app","https://xn--oi2bm5bw2c73c.com"]
 PATCH=pathlib.Path("patches/seo-pages")
 EDITS=json.loads((PATCH/"edits.json").read_text(encoding="utf-8"))
-NEW_FILES=[]
+NEW_FILES=["lib/seo-collections.ts","app/components/SeoCollection.tsx","app/sanrio/page.tsx","app/sanrio/[character]/page.tsx","app/brand/[brand]/page.tsx"]
 REPLACE_FILES=[]
 MANIFEST={**EDITS,**{p:None for p in NEW_FILES+REPLACE_FILES}}
 TAG="seo-pages-"+os.environ["GITHUB_RUN_ID"][-8:]
@@ -120,8 +120,8 @@ with tempfile.TemporaryDirectory(prefix="living-seo-pages-") as td:
   assert not (source/path).exists(),"New file already exists: "+path
   (source/path).parent.mkdir(parents=True,exist_ok=True);(source/path).write_bytes((PATCH/path).read_bytes());print("New file "+path,flush=True)
  page=(source/"app/StorefrontPage.tsx").read_text(encoding="utf-8")
- assert page.count("캐릭터별로 보기")==1 and page.count("data-menu-avoid")==2,"Title and both chip rows must be marked"
- assert "',[data-menu-avoid]'" in (source/"app/components/CatalogDrawer.tsx").read_text(encoding="utf-8"),"Menu button must step aside over chip rows"
+ assert page.count("캐릭터별로 보기")==1 and page.count("data-menu-avoid")==2,"Serving source is not the sanrio-char-title release"
+ assert "리빙라방에서 상품 사진과 상세정보를 확인하세요" not in (source/"lib/search-product-metadata.ts").read_text(encoding="utf-8"),"Generic product description must be gone"
  after={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob("*") if p.is_file()}
  assert {p for p in set(hashes)|set(after) if hashes.get(p)!=after.get(p)}==set(MANIFEST)
  assert service()["metadata"]["generation"]==before["metadata"]["generation"],"Concurrent deployment"
@@ -289,6 +289,40 @@ with tempfile.TemporaryDirectory(prefix="living-seo-pages-") as td:
  with urllib.request.urlopen(urllib.request.Request(candidate_url+"/og/home.jpg",headers=YETI),timeout=40) as response:assert len(response.read())==474804,"Square home image must stay"
  with urllib.request.urlopen(candidate_url+"/icon.png",timeout=40) as response:assert response.read()==pathlib.Path("patches/site-icon/app/icon.png").read_bytes(),"Site icon must stay"
  with urllib.request.urlopen(urllib.request.Request(candidate_url+"/sitemap.xml",headers=YETI),timeout=60) as response:assert response.read().decode("utf-8").count("<image:loc>")>100,"Image sitemap must stay"
+ import html as htmllib,urllib.parse
+ def page(path,agent=YETI):
+  with urllib.request.urlopen(urllib.request.Request(candidate_url+path,headers=agent),timeout=60) as response:return response.status,response.read().decode("utf-8")
+ def meta(text,pattern):
+  found=re.findall(pattern,text);return htmllib.unescape(found[0]) if found else ""
+ def product_links(text):return re.findall(r'href="/product/([0-9a-f-]{36})"',text)
+ code,body=page("/sanrio")
+ first=catalog(candidate_url,"mode=tab&tab=sanrio")
+ assert code==200 and "산리오" in meta(body,r"<title>(.*?)</title>") and "산리오MALL 정품 특가" in body,"/sanrio page"
+ assert product_links(body)==[x["id"] for x in first["products"]],"/sanrio must list the 산리오MALL tab's first page in the same order"
+ assert meta(body,r'<link rel="canonical" href="([^"]+)"')=="https://xn--oi2bm5bw2c73c.com/sanrio" and '"@type":"CollectionPage"' in body,"/sanrio canonical and structured data"
+ print("::notice title=/sanrio::"+meta(body,r"<title>(.*?)</title>")+" ‖ "+meta(body,r'<meta name="description" content="([^"]*)"')+" ‖ "+str(len(product_links(body)))+" products",flush=True)
+ for char in ["kitty","cinnamoroll","kuromi","mymelody","pochacco","chiikawa"]:
+  code,body=page("/sanrio/"+char);want=catalog(candidate_url,"mode=tab&tab=sanrio&char="+char)
+  assert code==200 and product_links(body)==[x["id"] for x in want["products"]]+[x["id"] for x in catalog(candidate_url,"mode=tab&tab=sanrio&char="+char+"&offset=24")["products"]][:max(0,min(48,want["total"])-24)],"/sanrio/"+char+" list"
+  if char=="chiikawa":assert "산리오 정품" not in meta(body,r'<meta name="description" content="([^"]*)"'),"치이카와 is not called 산리오 정품"
+ print("::notice title=/sanrio/kitty::"+meta(page("/sanrio/kitty")[1],r"<title>(.*?)</title>"),flush=True)
+ for missing in ["/sanrio/other","/sanrio/nope","/brand/"+urllib.parse.quote("없는브랜드"),"/brand/"+urllib.parse.quote("산리오")]:
+  code,_=status(candidate_url,missing);assert code==404,missing+" must be 404 (got "+str(code)+")"
+ brands=[b for b in cand_all["brands"] if "산리오" not in b]
+ assert brands,"brands"
+ for brand in brands:
+  code,body=page("/brand/"+urllib.parse.quote(brand));want=catalog(candidate_url,"mode=brand&brand="+urllib.parse.quote(brand))
+  assert code==200 and brand+" 주방용품" in body and product_links(body)[:24]==[x["id"] for x in want["products"]],"/brand/"+brand
+ code,body=page("/brand/"+urllib.parse.quote("네오플램"))
+ print("::notice title=/brand/네오플램::"+meta(body,r"<title>(.*?)</title>")+" ‖ "+meta(body,r'<meta name="description" content="([^"]*)"')+" ‖ brands "+str(len(brands)),flush=True)
+ code,sm=page("/sitemap.xml")
+ locs=re.findall(r"<loc>([^<]+)</loc>",sm)
+ assert "https://xn--oi2bm5bw2c73c.com/sanrio" in locs and "https://xn--oi2bm5bw2c73c.com/sanrio/kitty" in locs and sum(1 for l in locs if "/brand/" in l)==len(brands),"Sitemap must carry the landing pages"
+ code,body=page("/product/a0af6395-a67c-40f9-a6fa-a9edf360c713")
+ desc=meta(body,r'<meta name="description" content="([^"]*)"');assert "헬로키티" in desc and "상품 사진과 상세정보" not in desc,"Product description: "+desc
+ code,body=page("/product/484bed71-baa3-49bf-b697-eff2e7c3c339");desc2=meta(body,r'<meta name="description" content="([^"]*)"')
+ code,body=page("/");home_desc=meta(body,r'<meta name="description" content="([^"]*)"');assert "산리오" in home_desc and len(home_desc)<=80,"Home description: "+home_desc
+ print("::notice title=descriptions::상품 "+desc+" ‖ "+desc2+" ‖ 홈 "+home_desc,flush=True)
  print("Candidate health matches production; option saving, reordering and admin page require login; production untouched",flush=True)
  report={"success":True,"old_revision":EXPECTED,"new_revision":candidate_name,"candidate_url":candidate_url,"tag":TAG,"generation":candidate["metadata"]["generation"],"changed_files":sorted(MANIFEST),"runtime_preserved":True,"public_build_arguments_preserved":True,"traffic_promoted":False,"database_writes":0,"sanrio_products":sanrio["total"],"sanrio_counts":counts,"sanrio_char_counts":chars}
  pathlib.Path("seo-pages-stage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
