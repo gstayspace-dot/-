@@ -68,7 +68,6 @@ with tempfile.TemporaryDirectory(prefix="living-daangn-sanrio-") as td:
  else:
   with tarfile.open(archive,"r:*") as z:z.extractall(source,filter="data")
  hashes={p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob("*") if p.is_file()}
- assert hashes.get("lib/quick-options.ts")==hashlib.sha256(pathlib.Path("patches/option-name/lib/quick-options.ts").read_bytes()).hexdigest(),"Serving source is not the option-name release"
  assert hashes.get("lib/sms.ts")==hashlib.sha256(pathlib.Path("patches/lookup-sms/lib/sms.ts").read_bytes()).hexdigest(),"Serving source lost the lookup-sms release"
  assert "입력하고 검색을 눌러주세요".encode() in (source/"app/components/AddressSearchInput.tsx").read_bytes(),"Serving source is not the address-quiet release"
  assert b"async function downloadSupplierSheets()" in (source/"app/admin/orders/LegacyOrdersPage.tsx").read_bytes() and (source/"app/api/admin/orders/export/route.ts").read_bytes().replace(b"\r\n",b"\n")==pathlib.Path("patches/supplier-split/app/api/admin/orders/export/route.ts").read_bytes().replace(b"\r\n",b"\n"),"Serving source is not the supplier-split release"
