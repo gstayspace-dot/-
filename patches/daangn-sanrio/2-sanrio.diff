@@ -1,0 +1,290 @@
+diff --git a/app/StorefrontPage.tsx b/app/StorefrontPage.tsx
+index 59039f3..2ee085e 100644
+--- a/app/StorefrontPage.tsx
++++ b/app/StorefrontPage.tsx
+@@ -12,7 +12,7 @@ import { BUSINESS_INFO, BANK_INFO } from '@/lib/business-info'
+ import CustomerChat from './components/CustomerChat'
+ import sanrio from './components/SanrioMall.module.css'
+ import { DEFAULT_CATALOG_VIEW, readCatalogView, catalogViewUrl, type CatalogView } from '@/lib/catalog-navigation'
+-import { isSanrioMall, SANRIO_SUBGROUPS } from '@/lib/catalog-category'
++import { isSanrioMall, SANRIO_SUBGROUPS, SANRIO_CHARACTERS } from '@/lib/catalog-category'
+ 
+ type Tab = 'live' | 'new' | 'best' | 'brand' | 'all' | 'sanrio'
+ const SANRIO_TAB: { id: Tab; name: string } = { id: 'sanrio', name: '산리오MALL' }
+@@ -21,7 +21,7 @@ const CATEGORIES = ['냄비','프라이팬','칼&가위','도자기','도마','
+ 
+ export default function HomePage({ privateShop = false }: { privateShop?: boolean }) {
+   const [view, setView] = useState<CatalogView>(DEFAULT_CATALOG_VIEW)
+-  const { tab, brand, category, query, sort, sub } = view
++  const { tab, brand, category, query, sort, sub, char } = view
+   const [ready, setReady] = useState(false)
+   const restore = useRef<{ count: number; scroll: number } | null>(null)
+   const [products, setProducts] = useState<Product[]>([])
+@@ -29,6 +29,7 @@ export default function HomePage({ privateShop = false }: { privateShop?: boolea
+   const [categories, setCategories] = useState<string[]>([])
+   const [categoryCounts, setCategoryCounts] = useState<Record<string,number>>({})
+   const [sanrioCounts, setSanrioCounts] = useState<Record<string,number>>({})
++  const [sanrioCharCounts, setSanrioCharCounts] = useState<Record<string,number>>({})
+   const [search, setSearch] = useState('')
+   const [total, setTotal] = useState(0)
+   const [nextOffset, setNextOffset] = useState(0)
+@@ -102,7 +103,7 @@ export default function HomePage({ privateShop = false }: { privateShop?: boolea
+     setLoading(true); setError('')
+     try {
+       const mode = query ? 'search' : category ? 'category' : tab === 'brand' && brand ? 'brand' : 'tab'
+-      const params = new URLSearchParams({ mode, tab, brand: tab === 'brand' ? brand : '', category, q: query, sort, sub, offset: String(offset) })
++      const params = new URLSearchParams({ mode, tab, brand: tab === 'brand' ? brand : '', category, q: query, sort, sub, char, offset: String(offset) })
+       let collected: Product[] = []
+       let data
+       const target = append ? 0 : restore.current?.count || 24
+@@ -117,7 +118,7 @@ export default function HomePage({ privateShop = false }: { privateShop?: boolea
+       data.products = collected
+       if (generation.current !== id) return
+       setProducts(prev => append ? Array.from(new Map([...prev, ...data.products].map((p:Product) => [p.id,p])).values()) : data.products)
+-      setBrands(data.brands); setCategories(data.categories); setCategoryCounts(data.categoryCounts || {}); setSanrioCounts(data.sanrioCounts || {}); setTotal(data.total); setNextOffset(data.nextOffset); setHasMore(data.hasMore)
++      setBrands(data.brands); setCategories(data.categories); setCategoryCounts(data.categoryCounts || {}); setSanrioCounts(data.sanrioCounts || {}); setSanrioCharCounts(data.sanrioCharCounts || {}); setTotal(data.total); setNextOffset(data.nextOffset); setHasMore(data.hasMore)
+     } catch (err) { if (!controller.signal.aborted && id === generation.current) setError(err instanceof Error ? err.message : '상품을 불러오지 못했습니다.') }
+     finally { if (id === generation.current) setLoading(false) }
+   }
+@@ -126,13 +127,16 @@ export default function HomePage({ privateShop = false }: { privateShop?: boolea
+     setProducts([]); setTotal(0); setHasMore(false); void load()
+     return () => { request.current?.abort(); ++generation.current }
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [ready,tab,brand,category,query,sort,sub,retry])
++  }, [ready,tab,brand,category,query,sort,sub,char,retry])
+   function selectTab(id: Tab) {
+     navigate({ ...DEFAULT_CATALOG_VIEW, tab: id, sort: id === 'new' ? 'new' : 'recommended' })
+   }
+   function selectSanrioSub(value: string) {
+     navigate({ ...view, sub: sub === value ? '' : value })
+   }
++  function selectSanrioChar(value: string) {
++    navigate({ ...view, char: char === value ? '' : value })
++  }
+   function selectCategory(value: string) {
+     navigate({ ...DEFAULT_CATALOG_VIEW, category: category === value ? '' : value })
+   }
+@@ -177,7 +181,7 @@ export default function HomePage({ privateShop = false }: { privateShop?: boolea
+         <div aria-label="제품군" className={`grid grid-cols-4 gap-2 sm:gap-3 mt-10 sm:mt-16 ${tab === 'sanrio' ? 'hidden' : ''}`}>
+           {categoryOptions.map(value => <button key={value} onClick={() => selectCategory(value)} aria-label={value} title={`${categoryCounts[value] || 0}개 상품`} aria-pressed={category === value} className={`rounded-full px-1 py-3 sm:py-4 text-[13px] sm:text-xl font-bold ${category === value ? 'bg-orange-50 text-orange-600 ring-1 ring-orange-300' : 'bg-neutral-50 text-neutral-500'}`}>{value}<span aria-hidden="true" className="ml-1 text-[11px] sm:text-sm text-neutral-400">{categoryCounts[value] || 0}</span></button>)}
+         </div>
+-        {!query && (tab === 'sanrio' || category === '산리오MALL') && <section aria-label="산리오MALL 전용관" className={sanrio.mall}><h2 className={sanrio.mallTitle}>산리오MALL <span>전용관</span></h2><p className={sanrio.shipNotice} data-sanrio-shipping>💗 <b>최저가</b>로 판매해요! 배송비 <b>4,000원</b>은 배송처별로 <b>주문당 1회</b>만 붙어요. 여러 개 담아도 한 번만!</p><nav aria-label="산리오MALL 세부 분류" className={sanrio.chips} data-sanrio-filters>{[{ id: '', name: '전체' }, ...SANRIO_SUBGROUPS].map(group => <button key={group.id || 'all'} type="button" onClick={() => selectSanrioSub(group.id)} aria-pressed={sub === group.id} className={`${sanrio.chip} ${sub === group.id ? sanrio.chipActive : ''}`}>{group.name}<span className={sanrio.chipCount}>{sanrioCounts[group.id || 'all'] ?? 0}</span></button>)}</nav></section>}
++        {!query && (tab === 'sanrio' || category === '산리오MALL') && <section aria-label="산리오MALL 전용관" className={sanrio.mall}><h2 className={sanrio.mallTitle}>산리오MALL <span>전용관</span></h2><p className={sanrio.shipNotice} data-sanrio-shipping>💗 <b>최저가</b>로 판매해요! 배송비 <b>4,000원</b>은 배송처별로 <b>주문당 1회</b>만 붙어요. 여러 개 담아도 한 번만!</p><nav aria-label="산리오MALL 세부 분류" className={sanrio.chips} data-sanrio-filters>{[{ id: '', name: '전체' }, ...SANRIO_SUBGROUPS].map(group => <button key={group.id || 'all'} type="button" onClick={() => selectSanrioSub(group.id)} aria-pressed={sub === group.id} className={`${sanrio.chip} ${sub === group.id ? sanrio.chipActive : ''}`}>{group.name}<span className={sanrio.chipCount}>{sanrioCounts[group.id || 'all'] ?? 0}</span></button>)}</nav><nav aria-label="산리오MALL 캐릭터 필터" className={sanrio.charChips} data-sanrio-characters>{[{ id: '', name: '전체' }, ...SANRIO_CHARACTERS].map(group => <button key={group.id || 'all'} type="button" onClick={() => selectSanrioChar(group.id)} aria-pressed={char === group.id} className={`${sanrio.chip} ${sanrio.charChip} ${char === group.id ? sanrio.chipActive : ''}`}>{group.name}<span className={sanrio.chipCount}>{sanrioCharCounts[group.id || 'all'] ?? 0}</span></button>)}</nav></section>}
+         {(category || query || brand) && <div className="mt-4 flex items-center gap-3 text-sm text-neutral-500"><span aria-live="polite">{query ? `전체상품에서 “${query}” 검색` : brand ? `${brand} 브랜드 전체 상품` : `${category} 전체 상품`}</span><button onClick={resetHome} className="underline">필터 해제</button></div>}
+         <div className="flex justify-between items-center gap-3 mt-5 mb-10 sm:mb-16">
+           <p className="flex items-center gap-2 text-neutral-400 text-sm sm:text-xl"><strong className="border border-neutral-200 rounded-lg px-3 py-1.5 text-neutral-900 text-base sm:text-2xl">{loading && !products.length ? '…' : total.toLocaleString()}</strong> Items</p>
+diff --git a/app/api/catalog/route.ts b/app/api/catalog/route.ts
+index cc47182..095dc59 100644
+--- a/app/api/catalog/route.ts
++++ b/app/api/catalog/route.ts
+@@ -1,6 +1,6 @@
+ import { purchaseGroups } from '@/lib/purchase-config-server'
+ import { catalogFilters, searchableText } from '@/lib/catalog-filter'
+-import { isSanrioMall, sanrioSubgroup, SANRIO_MALL, storefrontCategory } from '@/lib/catalog-category'
++import { isSanrioCharacter, isSanrioMall, sanrioCharacters, sanrioCharacterMatches, sanrioSubgroup, SANRIO_MALL, storefrontCategory } from '@/lib/catalog-category'
+ import { NextResponse } from 'next/server'
+ import { supabase, parseProductMetaRegistry, rowToProductSummary, compareProducts, BRAND_REGISTRY_PRODUCT_ID, CATEGORY_REGISTRY_PRODUCT_ID, PRODUCT_META_REGISTRY_PRODUCT_ID, type DbProduct } from '@/lib/supabaseClient'
+ 
+@@ -39,14 +39,23 @@ export async function GET(request: Request) {
+   // products. Counts are global and never shrink with a previous search/tab.
+   const brands = Array.from(new Set(visible.filter(p => !isSanrioMall(p)).map(p => p.brand).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'ko'))
+   const categories = Object.keys(categoryCounts).sort((a,b) => a.localeCompare(b, 'ko'))
+-  // 산리오MALL detail filter counts (over every visible 산리오MALL product).
+-  const sanrioCounts: Record<string, number> = { all: 0, teenieping: 0, lunch: 0, cup: 0, kitchen: 0, living: 0 }
+-  for (const product of visible) if (isSanrioMall(product)) { sanrioCounts.all += 1; sanrioCounts[sanrioSubgroup(product.name)] += 1 }
++  // 산리오MALL detail filter and character filter counts (over every visible 산리오MALL product).
++  const sanrioCounts: Record<string, number> = { all: 0, teenieping: 0, lunch: 0, cup: 0, kitchen: 0, bags: 0, keyring: 0, fashion: 0, bath: 0, living: 0, series: 0 }
++  const sanrioCharCounts: Record<string, number> = { all: 0, kitty: 0, cinnamoroll: 0, kuromi: 0, mymelody: 0, pochacco: 0, chiikawa: 0, other: 0 }
++  for (const product of visible) if (isSanrioMall(product)) {
++    sanrioCounts.all += 1
++    sanrioCounts[sanrioSubgroup(product.name)] += 1
++    sanrioCharCounts.all += 1
++    const characters = sanrioCharacters(product)
++    if (!characters.length) sanrioCharCounts.other += 1
++    for (const character of characters) sanrioCharCounts[character] += 1
++  }
+   const sanrioScope = filters.mode === 'tab' ? filters.tab === 'sanrio' : filters.mode === 'category' && filters.category === SANRIO_MALL
++  const sanrioChar = filters.char && isSanrioCharacter(filters.char) ? filters.char : ''
+   const words = filters.q.split(/\s+/).filter(Boolean).map(searchableText)
+   const tab = filters.tab
+   const products = visible.filter(p =>
+-    (tab !== 'live' || p.isLive) && (tab !== 'best' || p.isBest) && (tab !== 'sanrio' || isSanrioMall(p)) && (sanrioScope || filters.mode === 'search' || !isSanrioMall(p)) && (!sanrioScope || !filters.sub || sanrioSubgroup(p.name) === filters.sub) &&
++    (tab !== 'live' || p.isLive) && (tab !== 'best' || p.isBest) && (tab !== 'sanrio' || isSanrioMall(p)) && (sanrioScope || filters.mode === 'search' || !isSanrioMall(p)) && (!sanrioScope || !filters.sub || sanrioSubgroup(p.name) === filters.sub) && (!sanrioScope || !sanrioChar || sanrioCharacterMatches(p, sanrioChar)) &&
+     (!filters.brand || p.brand === filters.brand) &&
+     (!filters.category || storefrontCategory(p.category) === filters.category) &&
+     words.every(word => searchableText(`${p.name} ${p.brand} ${p.category} ${(p.purchaseConfig?.variants ?? []).map(c => c.label).join(' ')}`).includes(word)))
+@@ -58,5 +67,5 @@ export async function GET(request: Request) {
+     return compareProducts(a,b) || a.id.localeCompare(b.id)
+   })
+   const page = products.slice(offset, offset + 24)
+-  return NextResponse.json({ products: page, total: products.length, nextOffset: offset + page.length, hasMore: offset + page.length < products.length, brands, categories, categoryCounts, sanrioCounts, mode: filters.mode }, { headers: { 'Cache-Control': 'no-store' } })
++  return NextResponse.json({ products: page, total: products.length, nextOffset: offset + page.length, hasMore: offset + page.length < products.length, brands, categories, categoryCounts, sanrioCounts, sanrioCharCounts, mode: filters.mode }, { headers: { 'Cache-Control': 'no-store' } })
+ }
+diff --git a/app/components/SanrioMall.module.css b/app/components/SanrioMall.module.css
+index 17825cb..6b9dc4e 100644
+--- a/app/components/SanrioMall.module.css
++++ b/app/components/SanrioMall.module.css
+@@ -98,3 +98,9 @@
+ .shipNotice { margin-top: 8px; padding: 10px 14px; border-radius: 14px; border: 1px solid #fbcfe8; background: linear-gradient(90deg, #fff1f7, #ffe4f1); color: #9d174d; font-size: 13px; line-height: 1.5; word-break: keep-all; }
+ .shipNotice b { color: #db2777; }
+ @media (min-width: 640px) { .shipNotice { font-size: 16px; padding: 12px 18px; } }
++
++/* 산리오MALL character filter: one swipeable row on phones, wrapped on wider screens. */
++.charChips { display: flex; flex-wrap: nowrap; gap: 8px; margin-top: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; }
++.charChips::-webkit-scrollbar { display: none; }
++.charChip { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; font-size: 13px; }
++@media (min-width: 640px) { .charChips { flex-wrap: wrap; overflow-x: visible; gap: 10px; } .charChip { min-height: 40px; padding: 8px 16px; font-size: 15px; } }
+diff --git a/lib/catalog-category.ts b/lib/catalog-category.ts
+index 83caf4f..13f248f 100644
+--- a/lib/catalog-category.ts
++++ b/lib/catalog-category.ts
+@@ -17,21 +17,69 @@ export function isSanrioMall(product: { category?: string; brand?: string }) {
+   return storefrontCategory(product.category || '') === SANRIO_MALL || /산리오|sanrio/i.test(product.brand || '')
+ }
+ 
+-// 산리오MALL detail filters, decided by product name in this order; anything
+-// that matches no earlier group belongs to 욕실·생활용품.
+-export type SanrioSubgroup = 'teenieping' | 'lunch' | 'cup' | 'kitchen' | 'living'
++// 산리오MALL detail filters, decided by product name. Every product belongs to
++// exactly one group so the chip counts add up to the whole 산리오MALL list.
++// Old sub=teenieping|lunch|cup|kitchen|living values stay valid.
++export type SanrioSubgroup = 'teenieping' | 'lunch' | 'cup' | 'kitchen' | 'bags' | 'keyring' | 'fashion' | 'bath' | 'living' | 'series'
+ export const SANRIO_SUBGROUPS: { id: SanrioSubgroup; name: string; words: string[] }[] = [
+-  // 티니핑 first: its products (lunch boxes, cups…) all gather in the 티니핑 tab.
+   { id: 'teenieping', name: '티니핑', words: ['티니핑', '캐치티니핑', '하츄핑'] },
+   { id: 'lunch', name: '도시락·식판', words: ['도시락', '런치', '보온', '식판'] },
+-  { id: 'cup', name: '컵·텀블러·보틀', words: ['텀블러', '물통', '보틀', '물병', '머그', '컵', '핸들컵'] },
+-  { id: 'kitchen', name: '그릇·수저·주방', words: ['접시', '볼', '그릇', '공기', '플레이트', '트레이', '쟁반', '도자기', '식기', '수저', '젓가락', '스푼', '포크', '커트러리', '뒤집개', '국자', '조리', '장갑', '주방'] },
+-  { id: 'living', name: '욕실·생활용품', words: [] },
++  { id: 'cup', name: '컵·텀블러·보틀', words: ['텀블러', '물통', '보틀', '물병', '머그', '컵', '핸들컵', '글라스', '빨대캡', '페트병'] },
++  { id: 'kitchen', name: '그릇·수저·주방', words: ['접시', '볼', '그릇', '공기', '플레이트', '트레이', '쟁반', '도자기', '식기', '수저', '젓가락', '스푼', '포크', '커트러리', '뒤집개', '국자', '주방', '실리콘장갑', '도마', '주걱', '키친스펀지', '타이머', '주먹밥틀', '혼밥상', '보존용기', '행주', '조미료', '이쑤시개', '후리카케', '푸드커터', '스패츌러', '숟가락', '야채틀', '쿠키', '식빵틀', '소음방지콤비세트', '안전칼', '플라스틱칼', '팩음료홀더'] },
++  { id: 'bags', name: '가방·파우치', words: ['가방', '파우치', '지갑', '백', '여권', '캐리어', '여행', '트래블', '레디백', '러기지', '네임택', '주머니', '크로스', '힙색', '숄더', '토트', '쇼퍼', '더플', '장바구니', '실리콘백', '타폴린', '타포린', '리유저블', '에코', '멀티케이스', '메쉬케이스', 'pvc', '수영가방', '카드포켓'] },
++  { id: 'keyring', name: '키링·참', words: ['키링', '키홀더', '슈즈참', '가방고리', '지퍼링', '마스코트카라비너'] },
++  { id: 'fashion', name: '패션·헤어', words: ['모자', '썬캡', '썬바이저', '양말', '덧신', '실내화', '슬리퍼', '샌들', '스니커즈', '헤어', '머리', '곱창', '빗', '거울', '핸드미러', '브러쉬', '브러시', '넥쿨러', '귀마개', '목도리', '귀달이', '집게', '핀', '반지', '팔찌', '목걸이', '립케어', '화장품', '메이크업', '손톱깎이', '네일', '장갑', '마스코트밴드', '콘택트렌즈'] },
++  { id: 'bath', name: '욕실·위생', words: ['칫솔', '클렌징', '세안', '샤워', '타월', '바디', '욕실화', '휴지통', '수납함', '방향제', '아이스팩', '얼음주머니', '핫팩', '썸머패치', '패턴밴드', '면봉', '스프레이용기', '펌프용기', '디스펜서', '워시헬퍼', '물티슈', '치약', '양치', '가글', '마스크'] },
++  { id: 'living', name: '생활·우산·기타', words: ['우산', '우비', '레인코트', '무드등', '시계', '워치', '저금통', '방석', '피크닉', '매트', '레저시트', '캠핑', '부채', '포장지', '랩핑팩', '메탈롤', '서랍장', '테이블', '벽걸이', '수납', '냉장고', '세탁', '청소', '손수건', '데스크팬', '선풍기'] },
++  { id: 'series', name: '시리즈 모음전', words: ['시리즈', '모음전'] },
+ ]
++// Decision order for one product. A few groups claim a product before an
++// earlier-listed chip word: 얼음 주머니(아이스팩) is 욕실·위생, not a bag;
++// 가방고리·키링 파우치 are 키링·참 before 가방·파우치; 시리즈 모음전 gathers
++// mixed sets before a single item word does.
++const SANRIO_SUBGROUP_PRIORITY: SanrioSubgroup[] = ['teenieping', 'lunch', 'cup', 'kitchen', 'series', 'keyring', 'bags', 'fashion', 'bath', 'living']
++const SANRIO_CUP_POUCHES = ['파우치', '주머니']
++const SANRIO_KITCHEN_NOT = ['스트레스볼', '원형볼', '무드등']
+ export function isSanrioSubgroup(value: string): value is SanrioSubgroup {
+   return SANRIO_SUBGROUPS.some(group => group.id === value)
+ }
+ export function sanrioSubgroup(name: string): SanrioSubgroup {
+-  const text = (name || '').replace(/\s+/g, '')
+-  return SANRIO_SUBGROUPS.find(group => group.words.some(word => text.includes(word)))?.id ?? 'living'
++  const text = (name || '').toLowerCase().replace(/\s+/g, '')
++  const has = (words: string[]) => words.some(word => text.includes(word))
++  if (text.includes('얼음주머니')) return 'bath'
++  for (const id of SANRIO_SUBGROUP_PRIORITY) {
++    if (id === 'cup' && has(SANRIO_CUP_POUCHES)) continue
++    if (id === 'kitchen' && has(SANRIO_KITCHEN_NOT)) continue
++    const group = SANRIO_SUBGROUPS.find(item => item.id === id)
++    if (group && has(group.words)) return id
++  }
++  return 'living'
++}
++
++// 산리오MALL character filter, read from the product name and its option labels.
++// A product may carry several characters (e.g. 마이멜로디 x 쿠로미, or options for
++// 쿠로미·시나모롤·마이멜로디), so it appears under each one it offers. 'other'
++// collects products with none of the six named characters (티니핑 등).
++export type SanrioCharacter = 'kitty' | 'cinnamoroll' | 'kuromi' | 'mymelody' | 'pochacco' | 'chiikawa' | 'other'
++export const SANRIO_CHARACTERS: { id: SanrioCharacter; name: string; words: string[] }[] = [
++  { id: 'kitty', name: '헬로키티', words: ['헬로키티', '키티'] },
++  { id: 'cinnamoroll', name: '시나모롤', words: ['시나모롤'] },
++  { id: 'kuromi', name: '쿠로미', words: ['쿠로미'] },
++  { id: 'mymelody', name: '마이멜로디', words: ['마이멜로디'] },
++  { id: 'pochacco', name: '포차코', words: ['포차코'] },
++  { id: 'chiikawa', name: '치이카와', words: ['치이카와', '하치와레', '우사기', '가르마', '먼작귀', '먼작', '모몽가', '토끼'] },
++  { id: 'other', name: '기타', words: [] },
++]
++export function isSanrioCharacter(value: string): value is SanrioCharacter {
++  return SANRIO_CHARACTERS.some(character => character.id === value)
++}
++export type SanrioCharacterProduct = { name?: string; purchaseConfig?: { optionLabel?: string; variants?: { label?: string }[] } }
++export function sanrioCharacters(product: SanrioCharacterProduct): SanrioCharacter[] {
++  const labels = (product.purchaseConfig?.variants ?? []).map(variant => variant.label || '')
++  const text = [product.name || '', product.purchaseConfig?.optionLabel || '', ...labels].join(' ').toLowerCase().replace(/\s+/g, '')
++  return SANRIO_CHARACTERS.filter(character => character.words.some(word => text.includes(word))).map(character => character.id)
++}
++export function sanrioCharacterMatches(product: SanrioCharacterProduct, character: SanrioCharacter) {
++  const matches = sanrioCharacters(product)
++  return character === 'other' ? matches.length === 0 : matches.includes(character)
+ }
+diff --git a/lib/catalog-filter.ts b/lib/catalog-filter.ts
+index 4e712c4..dea3998 100644
+--- a/lib/catalog-filter.ts
++++ b/lib/catalog-filter.ts
+@@ -1,4 +1,4 @@
+-import { isSanrioSubgroup, storefrontCategory } from './catalog-category'
++import { isSanrioCharacter, isSanrioSubgroup, storefrontCategory } from './catalog-category'
+ 
+ export function catalogFilters(params: URLSearchParams) {
+   const q = (params.get('q') || '').trim()
+@@ -14,6 +14,7 @@ export function catalogFilters(params: URLSearchParams) {
+     brand: mode === 'brand' ? brand : '',
+     tab: mode === 'tab' ? tab : 'all',
+     sub: isSanrioSubgroup((params.get('sub') || '').trim()) ? (params.get('sub') || '').trim() : '',
++    char: isSanrioCharacter((params.get('char') || '').trim()) ? (params.get('char') || '').trim() : '',
+   }
+ }
+ 
+diff --git a/lib/catalog-navigation.ts b/lib/catalog-navigation.ts
+index 837da20..408c3e8 100644
+--- a/lib/catalog-navigation.ts
++++ b/lib/catalog-navigation.ts
+@@ -1,3 +1,5 @@
++import { isSanrioCharacter, isSanrioSubgroup } from './catalog-category'
++
+ export type CatalogView = {
+   tab: 'live' | 'new' | 'best' | 'brand' | 'all' | 'sanrio'
+   brand: string
+@@ -5,9 +7,10 @@ export type CatalogView = {
+   query: string
+   sort: string
+   sub: string
++  char: string
+ }
+ 
+-export const DEFAULT_CATALOG_VIEW: CatalogView = { tab: 'all', brand: '', category: '', query: '', sort: 'recommended', sub: '' }
++export const DEFAULT_CATALOG_VIEW: CatalogView = { tab: 'all', brand: '', category: '', query: '', sort: 'recommended', sub: '', char: '' }
+ 
+ export function readCatalogView(search: string): CatalogView {
+   const params = new URLSearchParams(search)
+@@ -18,24 +21,27 @@ export function readCatalogView(search: string): CatalogView {
+     sort: ['recommended', 'new', 'price-low', 'price-high'].includes(params.get('sort') || '') ? params.get('sort')! : 'recommended',
+   }
+   const sub = params.get('sub') || ''
+-  view.sub = ['teenieping', 'lunch', 'cup', 'kitchen', 'living'].includes(sub) ? sub : ''
++  view.sub = isSanrioSubgroup(sub) ? sub : ''
++  const char = params.get('char') || ''
++  view.char = isSanrioCharacter(char) ? char : ''
+   if (view.query) { view.tab = 'all'; view.category = ''; view.brand = '' }
+   else if (view.category) { view.tab = 'all'; view.brand = '' }
+   else if (view.tab !== 'brand') view.brand = ''
+   if (view.tab === 'new') view.sort = 'new'
+-  if (view.query || (view.tab !== 'sanrio' && view.category !== '산리오MALL')) view.sub = ''
++  if (view.query || (view.tab !== 'sanrio' && view.category !== '산리오MALL')) { view.sub = ''; view.char = '' }
+   return view
+ }
+ 
+ export function catalogViewUrl(view: CatalogView, search = '') {
+   const params = new URLSearchParams(search)
+-  for (const key of ['tab', 'brand', 'category', 'q', 'sort', 'sub']) params.delete(key)
++  for (const key of ['tab', 'brand', 'category', 'q', 'sort', 'sub', 'char']) params.delete(key)
+   if (view.tab !== 'all') params.set('tab', view.tab)
+   if (view.brand) params.set('brand', view.brand)
+   if (view.category) params.set('category', view.category)
+   if (view.query) params.set('q', view.query)
+   if (view.sort !== 'recommended') params.set('sort', view.sort)
+   if (view.sub) params.set('sub', view.sub)
++  if (view.char) params.set('char', view.char)
+   const queryString = params.toString()
+   return `/${queryString ? `?${queryString}` : ''}`
+ }

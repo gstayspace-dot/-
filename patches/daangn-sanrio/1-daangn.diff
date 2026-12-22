@@ -1,0 +1,151 @@
+diff --git a/lib/marketing/traffic.ts b/lib/marketing/traffic.ts
+index 991c834..0ebd933 100644
+--- a/lib/marketing/traffic.ts
++++ b/lib/marketing/traffic.ts
+@@ -1,11 +1,11 @@
+-export const TRAFFIC_SOURCES = ['naver','youtube','google','daum','kakao','instagram','facebook','tiktok','other','direct'] as const
++export const TRAFFIC_SOURCES = ['naver','youtube','google','daum','kakao','instagram','facebook','tiktok','daangn','other','direct'] as const
+ export type TrafficSource = typeof TRAFFIC_SOURCES[number]
+-export const SOURCE_LABELS: Record<TrafficSource,string> = { naver:'네이버',youtube:'유튜브',google:'구글',daum:'다음',kakao:'카카오톡·카카오',instagram:'인스타그램',facebook:'페이스북',tiktok:'틱톡',other:'기타 외부 사이트',direct:'직접 방문·경로 확인 불가' }
++export const SOURCE_LABELS: Record<TrafficSource,string> = { naver:'네이버',youtube:'유튜브',google:'구글',daum:'다음',kakao:'카카오톡·카카오',instagram:'인스타그램',facebook:'페이스북',tiktok:'틱톡',daangn:'당근',other:'기타 외부 사이트',direct:'직접 방문·경로 확인 불가' }
+ export type Landing = 'home' | 'product' | 'cart'
+ export function isTrafficSource(value: unknown): value is TrafficSource { return typeof value === 'string' && (TRAFFIC_SOURCES as readonly string[]).includes(value) }
+ const matches = (host: string, domain: string) => host === domain || host.endsWith('.'+domain)
+ export function classifySource(referrer: string, campaign: string, ownHosts: string[] = []): TrafficSource {
+-  const aliases: Record<string,TrafficSource> = { naver:'naver',naver_search:'naver',youtube:'youtube',youtu:'youtube',yt:'youtube',google:'google',daum:'daum',kakao:'kakao',kakaotalk:'kakao',instagram:'instagram',ig:'instagram',facebook:'facebook',fb:'facebook',tiktok:'tiktok' }
++  const aliases: Record<string,TrafficSource> = { naver:'naver',naver_search:'naver',youtube:'youtube',youtu:'youtube',yt:'youtube',google:'google',daum:'daum',kakao:'kakao',kakaotalk:'kakao',instagram:'instagram',ig:'instagram',facebook:'facebook',fb:'facebook',tiktok:'tiktok',daangn:'daangn',karrot:'daangn',danggeun:'daangn' }
+   const tag = campaign.trim().toLowerCase()
+   if (Object.prototype.hasOwnProperty.call(aliases,tag)) return aliases[tag]
+   if (!referrer || referrer.length > 2048) return 'direct'
+@@ -19,6 +19,7 @@ export function classifySource(referrer: string, campaign: string, ownHosts: str
+     if (matches(host,'google.com') || matches(host,'google.co.kr') || matches(host,'google.co.jp')) return 'google'
+     if (matches(host,'daum.net')) return 'daum'
+     if (matches(host,'kakao.com') || matches(host,'kakaotalk.com')) return 'kakao'
++    if (matches(host,'daangn.com') || matches(host,'karrotmarket.com')) return 'daangn'
+     if (matches(host,'instagram.com')) return 'instagram'
+     if (matches(host,'facebook.com') || matches(host,'fb.com') || matches(host,'fb.me')) return 'facebook'
+     if (matches(host,'tiktok.com')) return 'tiktok'
+diff --git a/scripts/test-traffic-daangn.cjs b/scripts/test-traffic-daangn.cjs
+new file mode 100644
+index 0000000..86a1259
+--- /dev/null
++++ b/scripts/test-traffic-daangn.cjs
+@@ -0,0 +1,56 @@
++// 당근(daangn) 유입 분류 회귀 테스트
++// 실행: NODE_PATH=<프로젝트 node_modules> node scripts/test-traffic-daangn.cjs
++const assert = require('node:assert/strict')
++const fs = require('node:fs')
++const path = require('node:path')
++const vm = require('node:vm')
++const ts = require('typescript')
++
++const file = path.join(__dirname, '..', 'lib', 'marketing', 'traffic.ts')
++const js = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
++  fileName: file,
++  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
++}).outputText
++const mod = {}
++vm.runInNewContext(js, { exports: mod, require, URL, URLSearchParams, Object, document: undefined, window: undefined }, { filename: file })
++
++let count = 0
++const test = (name, run) => { run(); count++; console.log('PASS ' + name) }
++
++test('TRAFFIC_SOURCES와 SOURCE_LABELS에 당근이 등록되어 있다', () => {
++  assert.ok(mod.TRAFFIC_SOURCES.includes('daangn'))
++  assert.equal(mod.SOURCE_LABELS.daangn, '당근')
++  assert.equal(mod.TRAFFIC_SOURCES.length, Object.keys(mod.SOURCE_LABELS).length)
++  for (const source of mod.TRAFFIC_SOURCES) assert.equal(typeof mod.SOURCE_LABELS[source], 'string')
++  assert.equal(mod.isTrafficSource('daangn'), true)
++  assert.equal(mod.isTrafficSource('not-a-source'), false)
++})
++
++test('utm_source 별칭 daangn·karrot·danggeun을 당근으로 분류한다', () => {
++  for (const tag of ['daangn', 'karrot', 'danggeun', ' Daangn ']) {
++    assert.equal(mod.classifySource('', tag), 'daangn')
++    assert.equal(mod.classifySource('https://www.google.com/', tag), 'daangn')
++  }
++})
++
++test('당근·카롯 리퍼러 호스트를 하위 도메인까지 당근으로 분류한다', () => {
++  for (const host of ['daangn.com', 'www.daangn.com', 'business.daangn.com', 'karrotmarket.com', 'www.karrotmarket.com']) {
++    assert.equal(mod.classifySource('https://' + host + '/articles/1', ''), 'daangn')
++  }
++  assert.equal(mod.classifySource('https://daangn.com.attacker.invalid/', ''), 'other')
++  assert.equal(mod.classifySource('https://notdaangn.com/', ''), 'other')
++})
++
++test('자사 호스트와 기존 채널 분류는 그대로 유지된다', () => {
++  assert.equal(mod.classifySource('https://www.daangn.com/x', '', ['www.daangn.com']), 'direct')
++  assert.equal(mod.classifySource('https://m.search.naver.com/', ''), 'naver')
++  assert.equal(mod.classifySource('https://youtu.be/x', ''), 'youtube')
++  assert.equal(mod.classifySource('https://www.google.co.kr/', ''), 'google')
++  assert.equal(mod.classifySource('https://l.instagram.com/', ''), 'instagram')
++  assert.equal(mod.classifySource('https://www.kakao.com/', ''), 'kakao')
++  assert.equal(mod.classifySource('https://www.tiktok.com/', ''), 'tiktok')
++  assert.equal(mod.classifySource('', ''), 'direct')
++  assert.equal(mod.trafficClientInput().source, 'direct')
++})
++
++console.log('ALL ' + count + ' traffic source checks passed')
+diff --git a/supabase/migrations/20261222_daangn_traffic_source.sql b/supabase/migrations/20261222_daangn_traffic_source.sql
+new file mode 100644
+index 0000000..c757a65
+--- /dev/null
++++ b/supabase/migrations/20261222_daangn_traffic_source.sql
+@@ -0,0 +1,56 @@
++-- 2026-12-22: 당근(daangn) 유입 분류 추가에 맞춰 marketing_visit_sources.source 허용값을 갱신한다.
++-- 운영 코드 배포 전에 Supabase SQL Editor에서 1회 실행한다.
++-- source 컬럼이 일반 text이고 CHECK/ENUM 제약이 없으면 아무 것도 변경하지 않는다(no-op).
++-- 주의: 이 파일은 운영 DB에 자동 적용되지 않는다.
++
++do $$
++declare
++  v_data_type text;
++  v_udt text;
++  v_dropped boolean := false;
++  c record;
++begin
++  if to_regclass('public.marketing_visit_sources') is null then
++    raise notice 'public.marketing_visit_sources not found; skipped';
++    return;
++  end if;
++
++  select data_type, udt_name
++    into v_data_type, v_udt
++  from information_schema.columns
++  where table_schema = 'public'
++    and table_name = 'marketing_visit_sources'
++    and column_name = 'source';
++
++  if v_data_type is null then
++    raise exception 'marketing_visit_sources.source column not found';
++  end if;
++
++  -- 1) source가 ENUM(USER-DEFINED)이면 daangn 값을 추가한다.
++  if v_data_type = 'USER-DEFINED' then
++    execute format('alter type public.%I add value if not exists ''daangn''', v_udt);
++    raise notice 'Added daangn to enum %', v_udt;
++    return;
++  end if;
++
++  -- 2) source에 CHECK 제약이 있으면 앱의 TRAFFIC_SOURCES 전체 목록(daangn 포함)으로 교체한다.
++  for c in
++    select conname
++    from pg_constraint
++    where conrelid = 'public.marketing_visit_sources'::regclass
++      and contype = 'c'
++      and pg_get_constraintdef(oid) ~* '\msource\M'
++  loop
++    execute format('alter table public.marketing_visit_sources drop constraint %I', c.conname);
++    v_dropped := true;
++  end loop;
++
++  if v_dropped then
++    alter table public.marketing_visit_sources
++      add constraint marketing_visit_sources_source_check
++      check (source in ('naver','youtube','google','daum','kakao','instagram','facebook','tiktok','daangn','other','direct'));
++    raise notice 'Replaced source CHECK constraint with daangn included';
++  else
++    raise notice 'No source CHECK constraint found; nothing to change';
++  end if;
++end $$;
