@@ -15,4 +15,5 @@ assert.deepEqual(names({ brand: '네오플램', name: '[네오플램] 피카 세
 assert.equal(names({ brand: '쉬젤', name: '쉬젤 티에라 세트' }, config).c, '쉬젤 티에라 실리콘핸들', 'brand already in the name: not repeated')
 assert.equal(names({ brand: '', name: '[오리지니크] 전동 그라인더' }, config).a, '[오리지니크] 사각 그릴팬 28cm', 'no brand field: brand from the [브랜드] name prefix')
 assert.equal(names({ brand: '', name: '브랜드 없는 상품' }, config).a, '사각 그릴팬 28cm', 'no brand at all: the name alone')
+assert.equal(names({ brand: '실버스타', name: '실버스타 316 파티웍 세트' }, config).a, '실버스타 사각 그릴팬 28cm', 'plain brand style matches the product name')
 console.log('addon-brand checks passed')

@@ -1,0 +1,38 @@
+{
+ "lib/quick-options.ts": [
+  [
+   "export function quickOptionName(base: string, label: string) {\n",
+   "/**\n * Product name for an auto-created 추가 구성 (add-on): the brand and the owner's add-on name only\n * (\"실버스타 내열글라스 돔 커버_30cm\", \"[네오플램] 사각 그릴팬\"), never the representative title.\n * The brand is the representative's [tag] or brand field and is not repeated when the name already has it.\n */\nexport function quickAddonName(base: string, label: string, brand = '') {\n  const option = label.trim(), mark = leadingTag(base.trim()) || brand.trim()\n  const squash = (text: string) => text.replace(/[\\s[\\]]/g, '')\n  const result = !mark || leadingTag(option) || squash(option).startsWith(squash(mark)) ? option : `${mark} ${option}`\n  return result.slice(0, 300)\n}\n\nexport function quickOptionName(base: string, label: string) {\n",
+   1
+  ]
+ ],
+ "app/api/products/[id]/quick-options/route.ts": [
+  [
+   "import { parseQuickOptionPayload, quickOptionName } from '@/lib/quick-options'\n",
+   "import { parseQuickOptionPayload, quickAddonName, quickOptionName } from '@/lib/quick-options'\n",
+   1
+  ],
+  [
+   "        name: quickOptionName(representative.name, row.label),\n",
+   "        name: row.kind === 'addons' ? quickAddonName(representative.name, row.label, representative.brand) : quickOptionName(representative.name, row.label),\n",
+   1
+  ],
+  [
+   "      const name = quickOptionName(representative.name, row.label)\n",
+   "      const name = row.kind === 'addons' ? quickAddonName(representative.name, row.label, representative.brand) : quickOptionName(representative.name, row.label)\n",
+   1
+  ]
+ ],
+ "app/components/ConfiguredPurchase.tsx": [
+  [
+   "      const brand = (product.brand || product.name.match(/^\\s*\\[([^\\]]+)\\]/)?.[1] || '').trim()\n",
+   "      const brand = (product.name.match(/^\\s*\\[[^\\]]+\\]/)?.[0] || product.brand || '').trim()\n",
+   1
+  ],
+  [
+   "      const withBrand = (label: string) => !brand || label.replace(/\\s/g, '').includes(brand.replace(/\\s/g, '')) ? label : `[${brand}] ${label}`\n",
+   "      const withBrand = (label: string) => !brand || label.replace(/[\\s[\\]]/g, '').includes(brand.replace(/[\\s[\\]]/g, '')) ? label : `${brand} ${label}`\n",
+   1
+  ]
+ ]
+}
