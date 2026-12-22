@@ -12,12 +12,12 @@
   ],
   [
    "export type SearchProduct = {id:string;name:string;hasImage:boolean;image:string;lastModified:string}",
-   "export type SearchProduct = {id:string;name:string;hasImage:boolean;image:string;lastModified:string;brand:string;category:string}",
+   "export type SearchProduct = {id:string;name:string;hasImage:boolean;image:string;lastModified:string;brand:string;category:string;optionLabels:string[]}",
    1
   ],
   [
    "lastModified:product.createdAt}))",
-   "lastModified:product.createdAt,brand:product.brand||'',category:product.category||''}))",
+   "lastModified:product.createdAt,brand:product.brand||'',category:product.category||'',optionLabels:(groups.find(group=>group.id===product.id)?.variants??[]).map(choice=>choice.label||'')}))",
    1
   ],
   [
@@ -27,7 +27,7 @@
   ],
   [
    "@@APPEND@@",
-   "\n// What a searcher would type for this product: 산리오MALL characters, or the brand and kind of kitchen item.\nfunction productSearchKeywords(product: SearchProduct) {\n  if (isSanrioMall(product)) {\n    const names = sanrioCharacters({ name: product.name }).filter(id => id !== 'other').map(id => SANRIO_CHARACTERS.find(c => c.id === id)?.name || '')\n    return `${names.length ? names.join('·') + ' ' : ''}산리오MALL 상품, 배송비는 배송처별 주문당 1회. `\n  }\n  const kind = storefrontCategory(product.category)\n  const brand = product.brand && !product.name.replace(/\\s+/g, '').includes(product.brand.replace(/\\s+/g, '')) ? product.brand + ' ' : ''\n  return `${brand}${kind && kind !== '미분류' && kind !== '기타' ? kind + ' ' : ''}주방·생활용품. `\n}\n",
+   "\n// What a searcher would type for this product: 산리오MALL characters, or the brand and kind of kitchen item.\nfunction productSearchKeywords(product: SearchProduct) {\n  if (isSanrioMall(product)) {\n    const names = sanrioCharacters({ name: product.name, purchaseConfig: { variants: product.optionLabels.map(label => ({ label })) } }).filter(id => id !== 'other').map(id => SANRIO_CHARACTERS.find(c => c.id === id)?.name || '')\n    return `${names.length ? names.join('·') + ' ' : ''}산리오MALL 상품, 배송비는 배송처별 주문당 1회. `\n  }\n  const kind = storefrontCategory(product.category)\n  const brand = product.brand && !product.name.replace(/\\s+/g, '').includes(product.brand.replace(/\\s+/g, '')) ? product.brand + ' ' : ''\n  return `${brand}${kind && kind !== '미분류' && kind !== '기타' ? kind + ' ' : ''}주방·생활용품. `\n}\n",
    1
   ]
  ],

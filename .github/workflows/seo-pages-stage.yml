@@ -1,5 +1,5 @@
 name: Stage search landing pages (산리오MALL, characters, brands) (no production traffic)
-# rev 3
+# rev 4
 on:
   push:
     branches: [fix/product-cart-confirm]
