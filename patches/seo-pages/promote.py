@@ -51,7 +51,7 @@ try:
   with urllib.request.urlopen(base+'/og/home.jpg',timeout=40) as r:assert len(r.read())==474804,'Live square home image missing on '+base
   assert '"logo":"https://xn--oi2bm5bw2c73c.com/og/home.jpg"' in home,'Live JSON-LD logo missing on '+base
   with urllib.request.urlopen(base+'/icon.png',timeout=40) as r:assert r.read()==pathlib.Path('patches/site-icon/app/icon.png').read_bytes(),'Live pot icon missing on '+base
-  assert '시크릿몰 리빙라방. 정해진 기간에만' in home,'Live short description missing on '+base
+  assert '주방용품 특가 시크릿몰 리빙라방. 가입 없이 바로 만나보세요.' in home,'Live search description missing on '+base
   with urllib.request.urlopen(base+'/sitemap.xml',timeout=60) as r:assert r.read().decode('utf-8').count('<image:loc>')>100,'Live image sitemap missing on '+base
   with urllib.request.urlopen(base+'/api/catalog?mode=tab&tab=sanrio',timeout=60) as r:sanrio=json.load(r)
   with urllib.request.urlopen(base+'/api/catalog?mode=tab&tab=all',timeout=60) as r:whole=json.load(r)
