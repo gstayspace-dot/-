@@ -1,0 +1,33 @@
+{
+ "app/StorefrontPage.tsx": [
+  [
+   "<nav aria-label=\"산리오MALL 세부 분류\" className={sanrio.chips} data-sanrio-filters>",
+   "<nav aria-label=\"산리오MALL 세부 분류\" className={sanrio.chips} data-sanrio-filters data-menu-avoid>",
+   1
+  ],
+  [
+   "<nav aria-label=\"산리오MALL 캐릭터 필터\" className={sanrio.charChips} data-sanrio-characters>",
+   "<p className={sanrio.charTitle} data-sanrio-char-title>캐릭터별로 보기</p><nav aria-label=\"산리오MALL 캐릭터 필터\" className={sanrio.charChips} data-sanrio-characters data-menu-avoid>",
+   1
+  ]
+ ],
+ "app/components/SanrioMall.module.css": [
+  [
+   "@@APPEND@@",
+   "\n/* Title above the character chips so the two chip rows read as separate filters. */\n.charTitle { margin-top: 14px; font-size: 13px; font-weight: 800; color: #be185d; letter-spacing: -0.01em; }\n.charTitle + .charChips { margin-top: 6px; }\n@media (min-width: 640px) { .charTitle { margin-top: 18px; font-size: 16px; } .charTitle + .charChips { margin-top: 8px; } }\n",
+   1
+  ]
+ ],
+ "app/components/CatalogDrawer.tsx": [
+  [
+   "  // or while the customer is typing, so it never covers what they are filling in. A sliver stays visible.\n",
+   "  // or a row of filter chips marked data-menu-avoid, or while the customer is typing, so it never covers\n  // what they are filling in or tapping. A sliver stays visible.\n",
+   1
+  ],
+  [
+   "!!element.closest(editable))",
+   "!!element.closest(editable + ',[data-menu-avoid]'))",
+   1
+  ]
+ ]
+}
