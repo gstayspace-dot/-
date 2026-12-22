@@ -1,0 +1,137 @@
+diff --git a/app/StorefrontPage.tsx b/app/StorefrontPage.tsx
+index 2ee085e..b144634 100644
+--- a/app/StorefrontPage.tsx
++++ b/app/StorefrontPage.tsx
+@@ -19,6 +19,17 @@ const SANRIO_TAB: { id: Tab; name: string } = { id: 'sanrio', name: '산리오MA
+ const TABS: { id: Tab; name: string }[] = [{id:'live',name:'라이브 특가'},{id:'new',name:'신제품'},{id:'best',name:'베스트'},{id:'brand',name:'브랜드'},{id:'all',name:'전체상품'}]
+ const CATEGORIES = ['냄비','프라이팬','칼&가위','도자기','도마','주방가전','생활용품','기타']
+ 
++type CatalogResponse = { products: Product[]; total: number; nextOffset: number; hasMore: boolean; brands: string[]; categories: string[]; categoryCounts?: Record<string, number>; sanrioCounts?: Record<string, number>; sanrioCharCounts?: Record<string, number>; error?: string }
++const CATALOG_LOAD_FAILED = '상품을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
++// Only a message we choose reaches the screen. An empty body or a proxy error page is not JSON, and
++// the browser's exception text ("Unexpected end of JSON input") must never be rendered on the page.
++class CatalogLoadError extends Error {}
++async function readCatalogResponse(res: Response): Promise<CatalogResponse | null> {
++  const text = await res.text().catch(() => '')
++  if (!text) return null
++  try { return JSON.parse(text) as CatalogResponse } catch { return null }
++}
++
+ export default function HomePage({ privateShop = false }: { privateShop?: boolean }) {
+   const [view, setView] = useState<CatalogView>(DEFAULT_CATALOG_VIEW)
+   const { tab, brand, category, query, sort, sub, char } = view
+@@ -105,21 +116,24 @@ export default function HomePage({ privateShop = false }: { privateShop?: boolea
+       const mode = query ? 'search' : category ? 'category' : tab === 'brand' && brand ? 'brand' : 'tab'
+       const params = new URLSearchParams({ mode, tab, brand: tab === 'brand' ? brand : '', category, q: query, sort, sub, char, offset: String(offset) })
+       let collected: Product[] = []
+-      let data
++      let data: CatalogResponse | null = null
+       const target = append ? 0 : restore.current?.count || 24
+       do {
+         const res = await fetch(`/api/catalog?${params}`, { cache:'no-store', signal:controller.signal })
+-        data = await res.json()
+-        if (!res.ok) throw new Error(data.error || '상품 조회 실패')
+-        collected = collected.concat(data.products)
+-        if (!data.hasMore || data.nextOffset <= Number(params.get('offset')) || collected.length >= target) break
+-        params.set('offset', String(data.nextOffset))
++        const body = await readCatalogResponse(res)
++        if (!res.ok) throw new CatalogLoadError(typeof body?.error === 'string' && body.error ? body.error : CATALOG_LOAD_FAILED)
++        if (!body || !Array.isArray(body.products)) throw new CatalogLoadError(CATALOG_LOAD_FAILED)
++        data = body
++        collected = collected.concat(body.products)
++        if (!body.hasMore || body.nextOffset <= Number(params.get('offset')) || collected.length >= target) break
++        params.set('offset', String(body.nextOffset))
+       } while (!controller.signal.aborted)
++      if (!data) throw new CatalogLoadError(CATALOG_LOAD_FAILED)
+       data.products = collected
+       if (generation.current !== id) return
+       setProducts(prev => append ? Array.from(new Map([...prev, ...data.products].map((p:Product) => [p.id,p])).values()) : data.products)
+       setBrands(data.brands); setCategories(data.categories); setCategoryCounts(data.categoryCounts || {}); setSanrioCounts(data.sanrioCounts || {}); setSanrioCharCounts(data.sanrioCharCounts || {}); setTotal(data.total); setNextOffset(data.nextOffset); setHasMore(data.hasMore)
+-    } catch (err) { if (!controller.signal.aborted && id === generation.current) setError(err instanceof Error ? err.message : '상품을 불러오지 못했습니다.') }
++    } catch (err) { if (!controller.signal.aborted && id === generation.current) setError(err instanceof CatalogLoadError ? err.message : CATALOG_LOAD_FAILED) }
+     finally { if (id === generation.current) setLoading(false) }
+   }
+   useEffect(() => {
+diff --git a/app/living-live/page.tsx b/app/living-live/page.tsx
+index f2ffae4..0879663 100644
+--- a/app/living-live/page.tsx
++++ b/app/living-live/page.tsx
+@@ -1 +1,17 @@
++import type { Metadata } from 'next'
++import { homeSearchMetadata, SEARCH_ORIGIN } from '@/lib/search-product-metadata'
++
++// Only the screen component is re-exported from ../page, so the homepage metadata is not
++// inherited on this path. It is the open storefront shown in search results: declare its own
++// canonical URL and attach the representative image and a large Twitter card like the homepage.
++export async function generateMetadata(): Promise<Metadata> {
++  const home = await homeSearchMetadata()
++  const canonical = SEARCH_ORIGIN + '/living-live'
++  return {
++    ...home,
++    alternates: { ...(home.alternates ?? {}), canonical },
++    openGraph: home.openGraph ? { ...home.openGraph, url: canonical } : undefined,
++  }
++}
++
+ export { default } from '../page'
+diff --git a/app/page.tsx b/app/page.tsx
+index 4584de2..ee3e9ad 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -15,13 +15,22 @@ const SITE_DATA = structuredDataScript(siteStructuredData(SEARCH_ORIGIN))
+ function SiteData() {
+   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_DATA }} />
+ }
++// Search collectors (Naver) read the server HTML without running scripts. The cover's
++// only picture is a proxied WebP background, so the representative 1000x1000 JPEG is
++// written into the HTML directly inside <noscript>. Script-enabled visitors never see
++// this element (layout and motion stay as designed), while a script-less collector
++// reads a same-origin <img> that needs no image proxy.
++const REPRESENTATIVE_IMAGE = '<img src="/og/home-v2.jpg" alt="리빙라방 대표 상품" width="1000" height="1000">'
++function RepresentativeImage() {
++  return <noscript dangerouslySetInnerHTML={{ __html: REPRESENTATIVE_IMAGE }} />
++}
+ export default async function Page({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+   const design = await readShopDesign()
+-  if (design.mode === 'normal') return <><ShopDesignWatcher design={design}/><SiteData/><StorefrontPage /></>
++  if (design.mode === 'normal') return <><ShopDesignWatcher design={design}/><SiteData/><StorefrontPage /><RepresentativeImage /></>
+   if (cookies().get(ENTRY_COOKIE)?.value !== String(design.revision)) {
+     const query = new URLSearchParams()
+     for (const [key,value] of Object.entries(searchParams)) if (typeof value === 'string') query.set(key,value)
+-    return <><ShopDesignWatcher design={design}/><SiteData/><PrivatePortal returnTo={query.size ? '/?' + query : '/'} /></>
++    return <><ShopDesignWatcher design={design}/><SiteData/><PrivatePortal returnTo={query.size ? '/?' + query : '/'} /><RepresentativeImage /></>
+   }
+-  return <><ShopDesignWatcher design={design}/><SiteData/><PrivateStorefront><StorefrontPage privateShop /></PrivateStorefront></>
++  return <><ShopDesignWatcher design={design}/><SiteData/><PrivateStorefront><StorefrontPage privateShop /></PrivateStorefront><RepresentativeImage /></>
+ }
+diff --git a/lib/search-product-metadata.ts b/lib/search-product-metadata.ts
+index 69c5d9a..f5027e2 100644
+--- a/lib/search-product-metadata.ts
++++ b/lib/search-product-metadata.ts
+@@ -39,8 +39,9 @@ export const searchProducts = cache(async (): Promise<SearchProduct[] | null> =>
+ 
+ // Fixed homepage representative image on this domain (1000x1000 square JPEG, served directly with 200).
+ // Search collectors (Naver) skip images that redirect to other hosts or plain http, and a picture
+-// that changes with product order never settles as the site thumbnail.
+-export const HOME_SEARCH_IMAGE = {url:SEARCH_ORIGIN+'/og/home.jpg',width:1000,height:1000,type:'image/jpeg',alt:'리빙라방 대표 상품 - 네오플램 대니쉬 IH 냄비&팬'}
++// that changes with product order never settles as the site thumbnail. The renamed URL (/og/home-v2.jpg)
++// lets collectors that cached the old /og/home.jpg thumbnail fetch this picture again.
++export const HOME_SEARCH_IMAGE = {url:SEARCH_ORIGIN+'/og/home-v2.jpg',width:1000,height:1000,type:'image/jpeg',alt:'리빙라방 대표 상품 - 네오플램 대니쉬 IH 냄비&팬'}
+ 
+ export async function homeSearchMetadata(): Promise<Metadata> {
+   const images = [HOME_SEARCH_IMAGE]
+diff --git a/lib/structured-data.ts b/lib/structured-data.ts
+index a97468a..670f3f5 100644
+--- a/lib/structured-data.ts
++++ b/lib/structured-data.ts
+@@ -53,8 +53,8 @@ export function siteStructuredData(origin: string) {
+   return {
+     '@context': 'https://schema.org',
+     '@graph': [
+-      { '@type': 'Organization', name: SEARCH_BRAND_NAME, url: `${origin}/`, logo: `${origin}/og/home.jpg`, image: `${origin}/og/home.jpg` },
+-      { '@type': 'WebSite', name: SEARCH_BRAND_NAME, url: `${origin}/`, image: `${origin}/og/home.jpg`, inLanguage: 'ko-KR', publisher: { '@type': 'Organization', name: SEARCH_BRAND_NAME } },
++      { '@type': 'Organization', name: SEARCH_BRAND_NAME, url: `${origin}/`, logo: `${origin}/og/home-v2.jpg`, image: `${origin}/og/home-v2.jpg` },
++      { '@type': 'WebSite', name: SEARCH_BRAND_NAME, url: `${origin}/`, image: `${origin}/og/home-v2.jpg`, inLanguage: 'ko-KR', publisher: { '@type': 'Organization', name: SEARCH_BRAND_NAME } },
+     ],
+   }
+ }

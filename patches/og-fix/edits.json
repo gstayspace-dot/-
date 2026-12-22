@@ -1,0 +1,21 @@
+{
+ "app/components/SeoCollection.tsx": [
+  [
+   "<img src={searchImagePath(product.id)} alt={product.name}",
+   "<img src={`/api/products/${encodeURIComponent(product.id)}/image`} alt={product.name}",
+   1
+  ],
+  [
+   "import { searchImagePath } from '@/lib/search-image'\n",
+   "",
+   1
+  ]
+ ],
+ "app/sitemap.xml/route.ts": [
+  [
+   "path==='/'?SEARCH_ORIGIN+'/og/home.jpg':undefined",
+   "path==='/'?SEARCH_ORIGIN+'/og/home-v2.jpg':undefined",
+   1
+  ]
+ ]
+}
