@@ -1,5 +1,5 @@
 name: Stage 당근 traffic source + 산리오MALL categories v2 (no production traffic)
-# rev 2
+# rev 3
 on:
   push:
     branches: [fix/product-cart-confirm]

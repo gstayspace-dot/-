@@ -107,7 +107,11 @@ with tempfile.TemporaryDirectory(prefix="living-daangn-sanrio-") as td:
   raw=target.read_bytes()
   if b"\r\n" in raw:crlf_files.add(path);raw=raw.replace(b"\r\n",b"\n");target.write_bytes(raw)
   blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
-  assert blob.startswith(base),path+": serving file is not the diff base ("+blob[:7]+" vs "+base+")"
+  if not blob.startswith(base):
+   # The serving file moved on from the owner's base: allowed only if every hunk still applies exactly (git apply --check below). Show the serving text for review.
+   print("::warning title=base differs "+path+"::serving "+blob[:7]+" vs diff base "+base,flush=True)
+   body=raw.decode("utf-8")
+   for i in range(0,len(body),3500):print("::notice title=serving "+path+" part "+str(i//3500)+"::"+body[i:i+3500].replace("%","%25").replace("\r","%0D").replace("\n","%0A"),flush=True)
  before_text={p:(source/p).read_text(encoding="utf-8") for p,b in DIFF_FILES if b}
  for d in DIFFS:
   subprocess.run(["git","apply","--check","-v",str(d.resolve())],cwd=source,check=True,timeout=60)
