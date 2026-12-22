@@ -1,0 +1,60 @@
+{
+ "lib/cart-store.ts": [
+  [
+   "  productName: string\n",
+   "  productName: string\n  // Customer-facing 선택 표시명 of an option product; productName stays the real name for orders and suppliers.\n  displayName?: string\n",
+   1
+  ],
+  [
+   "@@APPEND@@",
+   "\n// Cart, order form and order summary show the 선택 표시명 when the item was chosen from an option list.\nexport function cartDisplayName(item: CartItem): string { return item.displayName?.trim() || item.productName }\n// A server-refreshed cart drops client-only fields: carry each product's 선택 표시명 over from the previous cart.\nexport function keepDisplayNames(next: CartItem[], previous: CartItem[]): CartItem[] {\n  const names = new Map(previous.filter(item => item.displayName?.trim()).map(item => [item.productId, item.displayName as string] as const))\n  return next.map(item => !item.displayName && names.has(item.productId) ? { ...item, displayName: names.get(item.productId) } : item)\n}\n",
+   1
+  ]
+ ],
+ "app/components/ConfiguredPurchase.tsx": [
+  [
+   "import { getCart, replaceCart } from '@/lib/cart-store'\n",
+   "import { getCart, replaceCart, keepDisplayNames, type CartItem } from '@/lib/cart-store'\n",
+   1
+  ],
+  [
+   "      replaceCart(data.cart); onAdded();",
+   "      // Remember each chosen option's 선택 표시명 so the cart and order form show it instead of the linked product's name.\n      const labels = new Map([...config.variants, ...config.addons].filter(choice => choice.label?.trim()).map(choice => [choice.productId, choice.label.trim()] as const))\n      replaceCart(keepDisplayNames(data.cart, existing).map((item: CartItem) => labels.has(item.productId) ? { ...item, displayName: labels.get(item.productId) } : item)); onAdded();",
+   1
+  ]
+ ],
+ "app/cart/LegacyCartPage.tsx": [
+  [
+   "  getCartTotal, addToCart, replaceCart, type CartItem,\n",
+   "  getCartTotal, addToCart, replaceCart, keepDisplayNames, cartDisplayName, type CartItem,\n",
+   1
+  ],
+  [
+   "        replaceCart(data.cart); setCart(data.cart);",
+   "        const refreshed = keepDisplayNames(data.cart, cart); replaceCart(refreshed); setCart(refreshed);",
+   1
+  ],
+  [
+   "<span className=\"block break-words text-gray-700\">{i.productName} × {i.quantity}</span>",
+   "<span className=\"block break-words text-gray-700\">{cartDisplayName(i)} × {i.quantity}</span>",
+   1
+  ],
+  [
+   "<span className=\"block break-words text-gray-600\">{i.productName} × {i.quantity}</span>",
+   "<span className=\"block break-words text-gray-600\">{cartDisplayName(i)} × {i.quantity}</span>",
+   1
+  ],
+  [
+   "line-clamp-2 hover:underline\">{item.productName}</a>",
+   "line-clamp-2 hover:underline\">{cartDisplayName(item)}</a>",
+   1
+  ]
+ ],
+ "app/components/PurchaseConfigEditor.tsx": [
+  [
+   "i === index ? { productId: e.target.value, label: product?.name ?? '' } : c",
+   "i === index ? { productId: e.target.value, label: c.label.trim() && c.label.trim() !== (products.find(p => p.id === c.productId)?.name ?? '').trim() ? c.label : product?.name ?? '' } : c",
+   1
+  ]
+ ]
+}
