@@ -21,7 +21,7 @@ assert.equal((cart.match(/cartDisplayName\(/g) || []).length, 3, 'cart list, ord
 assert.match(cart, /productName: i\.productName,/, 'order notification keeps the real product name')
 assert.match(cart, /keepDisplayNames\(data\.cart, cart\)/)
 const purchase = fs.readFileSync(path.join(source, 'app/components/ConfiguredPurchase.tsx'), 'utf8')
-assert.match(purchase, /\[\.\.\.config\.variants, \.\.\.config\.addons\]\.filter\(choice => choice\.label\?\.trim\(\)\)/)
+assert.match(purchase, /config\.addons[^\n]*choice\.label\?\.trim\(\)/, 'option labels become the cart display names')
 const editor = fs.readFileSync(path.join(source, 'app/components/PurchaseConfigEditor.tsx'), 'utf8')
 assert.match(editor, /label: c\.label\.trim\(\) && c\.label\.trim\(\) !== \(products\.find\(p => p\.id === c\.productId\)\?\.name \?\? ''\)\.trim\(\) \? c\.label : product\?\.name \?\? ''/)
 console.log('option-display checks passed')

@@ -1,0 +1,9 @@
+{
+ "app/components/ConfiguredPurchase.tsx": [
+  [
+   "      const labels = new Map([...config.variants, ...config.addons].filter(choice => choice.label?.trim()).map(choice => [choice.productId, choice.label.trim()] as const))\n",
+   "      // 추가 구성상품 show as \"[브랜드] 정한 이름\" in the cart and order form (the brand is not repeated when the name already has it).\n      const brand = (product.brand || product.name.match(/^\\s*\\[([^\\]]+)\\]/)?.[1] || '').trim()\n      const withBrand = (label: string) => !brand || label.replace(/\\s/g, '').includes(brand.replace(/\\s/g, '')) ? label : `[${brand}] ${label}`\n      const labels = new Map([...config.variants.filter(choice => choice.label?.trim()).map(choice => [choice.productId, choice.label.trim()] as const), ...config.addons.filter(choice => choice.label?.trim()).map(choice => [choice.productId, withBrand(choice.label.trim())] as const)])\n",
+   1
+  ]
+ ]
+}
