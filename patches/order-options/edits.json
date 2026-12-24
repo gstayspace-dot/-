@@ -1,0 +1,19 @@
+{
+ "app/admin/orders/OrderEntry.tsx": [
+  [
+   "type Product = { id: string; name: string; livePrice: number; isVisible?: boolean }",
+   "type Product = { id: string; name: string; livePrice: number; isVisible?: boolean; representative?: boolean; label?: string }",
+   1
+  ],
+  [
+   "<div className=\"max-h-56 overflow-y-auto rounded-xl border border-gray-200 divide-y\">\n          {products.map(p =>",
+   "<div className=\"max-h-[28rem] overflow-y-auto rounded-xl border border-gray-200 divide-y\">\n          {products.length > 0 && <p data-order-result-count className=\"sticky top-0 bg-gray-50 px-3 py-2 text-xs font-bold text-gray-600\">검색 결과 {products.length}개{hasMore ? ' (아래 더 보기에 계속)' : ''}</p>}\n          {products.map(p =>",
+   1
+  ],
+  [
+   "text-slate-600\">숨김</span>}</p>",
+   "text-slate-600\">숨김</span>}{p.representative && <span className=\"ml-2 rounded bg-orange-50 px-2 py-0.5 text-xs font-bold text-orange-700\">대표 상품</span>}</p>{p.label && <p className=\"break-words text-xs font-semibold text-indigo-700\">구성: {p.label}</p>}",
+   1
+  ]
+ ]
+}
