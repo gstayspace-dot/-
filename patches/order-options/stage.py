@@ -14,7 +14,7 @@ HK="public/og/sanrio-hellokitty.jpg"
 HK_URL="https://xn--oi2bm5bw2c73c.com/og/sanrio-hellokitty.jpg"
 REPLACE_FILES=["app/api/admin/order-products/route.ts"]
 MANIFEST={**EDITS,**{p:None for p in NEW_FILES+REPLACE_FILES+DIFF_FILES}}
-assert len(MANIFEST)==1,MANIFEST
+assert len(MANIFEST)==3,MANIFEST
 TAG="order-options-"+os.environ["GITHUB_RUN_ID"][-8:]
 stage="inspection"
 def cloud(*args):
