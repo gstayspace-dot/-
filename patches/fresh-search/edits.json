@@ -1,0 +1,9 @@
+{
+ "lib/receipt-db.ts": [
+  [
+   "key, { auth: { persistSession: false, autoRefreshToken: false } })",
+   "key, {\n    auth: { persistSession: false, autoRefreshToken: false },\n    // Next.js otherwise remembers GET reads, so admin searches kept showing old names and missing options.\n    global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },\n  })",
+   1
+  ]
+ ]
+}
