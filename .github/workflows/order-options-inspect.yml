@@ -1,5 +1,5 @@
 name: Inspect serving admin order search (read only)
-# rev 2
+# rev 3
 on:
   push:
     branches: [fix/product-cart-confirm]
@@ -27,8 +27,8 @@ jobs:
         shell: bash
         run: |
           set +e
-          export INSPECT=lib/receipt-db.ts,lib/supabaseClient.ts,app/api/admin/order-products/route.ts,app/api/admin/order-shipping/route.ts,app/api/admin/suppliers/route.ts,next.config.mjs
-          python3 patches/order-options/stage.py 2>&1 | tee stage.log
+          export INSPECT=app/admin/orders/OrderEntry.tsx,app/api/admin/orders/route.ts,app/api/admin/order-shipping/route.ts,lib/shipping-server.ts,lib/shipping-quote.ts,app/components/ShippingBreakdown.tsx,lib/payapp-request.ts,app/api/admin/orders/[id]/route.ts,lib/admin-order.ts,lib/create-order.ts,lib/legacy-order.ts
+          python3 patches/fresh-search/stage.py 2>&1 | tee stage.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then echo "::error::$(tail -c 1500 stage.log | paste -sd ' ' -)"; fi
           exit "$status"
