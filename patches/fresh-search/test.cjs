@@ -3,6 +3,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const source = process.argv[2]
 const ts = require(path.join(source, 'node_modules/typescript'))
 const code = ts.transpileModule(fs.readFileSync(path.join(source, 'lib/receipt-db.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
+// Node 20 has no WebSocket; the client only needs the class to exist (realtime is not used here).
+globalThis.WebSocket ??= class {}
 const { createClient } = require(path.join(source, 'node_modules/@supabase/supabase-js'))
 const calls = []
 const fakeFetch = async (input, init) => { calls.push({ url: String(input), init }); return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } }) }
