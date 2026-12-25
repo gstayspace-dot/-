@@ -1,0 +1,122 @@
+{
+ "lib/shipping-quote.ts": [
+  [
+   "  remainingForFreeShipping: number\n}",
+   "  remainingForFreeShipping: number\n  /** Set when an administrator typed this order's fee by hand. */\n  manualFee?: boolean\n}",
+   1
+  ],
+  [
+   "/** Unassigned legacy products retain",
+   "export const MAX_MANUAL_SHIPPING_FEE = 1_000_000\nexport function shippingFeeKey(group: { supplierId: string | null }) { return group.supplierId ?? 'default' }\n\n/** Administrator orders only: fees keyed by supplier id ('default' = 기본배송). Throws on anything but whole won. */\nexport function parseShippingFees(input: unknown): Record<string, number> {\n  if (input === undefined || input === null) return {}\n  if (typeof input !== 'object' || Array.isArray(input)) throw new Error('배송비 설정을 확인해주세요.')\n  const fees: Record<string, number> = {}\n  for (const [key, fee] of Object.entries(input as Record<string, unknown>)) {\n    if (typeof fee !== 'number' || !Number.isSafeInteger(fee) || fee < 0 || fee > MAX_MANUAL_SHIPPING_FEE) throw new Error('배송비는 0원부터 1,000,000원까지 입력해주세요.')\n    fees[key] = fee\n  }\n  return fees\n}\n\n/** Fees typed by hand on a saved order, so editing its products does not reset them. */\nexport function savedShippingFees(groups: readonly ShippingGroup[] | null | undefined): Record<string, number> {\n  const fees: Record<string, number> = {}\n  for (const group of groups ?? []) if (group.manualFee) fees[shippingFeeKey(group)] = group.shippingFee\n  return fees\n}\n\nexport function applyShippingFees<Q extends ShippingQuote>(quote: Q, fees: Record<string, number>): Q {\n  const groups = quote.groups.map(group => {\n    const fee = fees[shippingFeeKey(group)]\n    return fee === undefined ? group : { ...group, shippingFee: fee, remainingForFreeShipping: 0, manualFee: true }\n  })\n  const shippingFee = groups.reduce((sum, group) => sum + group.shippingFee, 0)\n  return { ...quote, groups, shippingFee, total: quote.subtotal + shippingFee }\n}\n\n/** Unassigned legacy products retain",
+   1
+  ]
+ ],
+ "app/api/admin/orders/legacy.ts": [
+  [
+   "import { receiptAdmin } from",
+   "import { applyShippingFees, parseShippingFees, shippingFeeKey } from '@/lib/shipping-quote'\nimport { receiptAdmin } from",
+   1
+  ],
+  [
+   "  let quote: Awaited<",
+   "  let shippingFees: Record<string, number>\n  try { shippingFees = parseShippingFees(body.shippingFees) } catch (error) { return invalid(error instanceof Error ? error.message : '배송비 설정을 확인해주세요.') }\n  let quote: Awaited<",
+   1
+  ],
+  [
+   "  const { items, total } = quote\n",
+   "  if (Object.keys(shippingFees).some(key => !quote.groups.some(group => shippingFeeKey(group) === key))) return NextResponse.json({ error: '상품의 배송처가 변경되었습니다. 배송비를 다시 확인해주세요.' }, { status: 409 })\n  quote = applyShippingFees(quote, shippingFees)\n  const { items, total } = quote\n",
+   1
+  ]
+ ],
+ "app/api/admin/orders/edit/route.ts": [
+  [
+   "import { buildShippingQuote, DEFAULT",
+   "import { applyShippingFees, buildShippingQuote, savedShippingFees, DEFAULT",
+   1
+  ],
+  [
+   "      const quote = buildShippingQuote(items.map(",
+   "      const quote = applyShippingFees(buildShippingQuote(items.map(",
+   1
+  ],
+  [
+   "?? supplier.name })))\n      total = quote.total",
+   "?? supplier.name }))), savedShippingFees(order.shipping_breakdown))\n      total = quote.total",
+   1
+  ]
+ ],
+ "app/admin/orders/OrderEditor.tsx": [
+  [
+   "import { buildShippingQuote, type",
+   "import { applyShippingFees, buildShippingQuote, savedShippingFees, type",
+   1
+  ],
+  [
+   "quote = buildShippingQuote(",
+   "quote = applyShippingFees(buildShippingQuote(",
+   1
+  ],
+  [
+   "?? supplier.name }))) } catch",
+   "?? supplier.name }))), savedShippingFees(order.shipping_breakdown)) } catch",
+   1
+  ],
+  [
+   "상품·단가·배송처 변경 시 배송비를 다시 계산합니다.",
+   "상품·단가·배송처 변경 시 배송비를 다시 계산합니다. 주문 등록 때 직접 정한 배송비는 유지됩니다.",
+   1
+  ]
+ ],
+ "app/admin/orders/OrderEntry.tsx": [
+  [
+   "import type { ShippingQuote } from '@/lib/shipping-quote'",
+   "import ShippingFeeEditor from './ShippingFeeEditor'\nimport { applyShippingFees, shippingFeeKey, type ShippingQuote } from '@/lib/shipping-quote'",
+   1
+  ],
+  [
+   "setImportSourceId(draft.sourceId)",
+   "setImportSourceId(draft.sourceId); setFeeInputs({})",
+   1
+  ],
+  [
+   "  const [quotedItems, setQuotedItems] = useState('')\n",
+   "  const [quotedItems, setQuotedItems] = useState('')\n  const [feeInputs, setFeeInputs] = useState<Record<string, string>>({})\n",
+   1
+  ],
+  [
+   "  const subtotal = shippingReady ? quote.subtotal",
+   "  const manualFees: Record<string, number> = {}\n  if (shippingReady) for (const group of quote.groups) { const key = shippingFeeKey(group); if (feeInputs[key]) manualFees[key] = Number(feeInputs[key]) }\n  const finalQuote = shippingReady ? applyShippingFees(quote, manualFees) : null\n  const subtotal = shippingReady ? quote.subtotal",
+   1
+  ],
+  [
+   "shippingReady ? quote.shippingFee : 0",
+   "finalQuote?.shippingFee ?? 0",
+   1
+  ],
+  [
+   "if (!shippingReady) { setError",
+   "if (!shippingReady || !finalQuote) { setError",
+   1
+  ],
+  [
+   "expectedTotal: quote.total,",
+   "expectedTotal: finalQuote.total, ...(Object.keys(manualFees).length ? { shippingFees: manualFees } : {}),",
+   1
+  ],
+  [
+   "      setQuantities({})\n      setChosen({})",
+   "      setQuantities({})\n      setFeeInputs({})\n      setChosen({})",
+   1
+  ],
+  [
+   "{shippingReady && <ShippingBreakdown groups={quote.groups} />}",
+   "{shippingReady && <ShippingFeeEditor groups={quote.groups} values={feeInputs} onChange={(key, value) => setFeeInputs(prev => ({ ...prev, [key]: value }))} />}\n          {finalQuote && <ShippingBreakdown groups={finalQuote.groups} />}",
+   1
+  ],
+  [
+   "5만원 이상 무료배송 · 미만 4,000원 / {payment",
+   "배송비를 직접 정하지 않은 배송처는 기본 배송비가 적용됩니다. / {payment",
+   1
+  ]
+ ]
+}
